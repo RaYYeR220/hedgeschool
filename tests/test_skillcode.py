@@ -71,3 +71,13 @@ def test_guessable_answers_rejected(tmp_path):
             "    return [{'prompt': f'case {r.random()}', 'answer': 'NONE' if i % 2 else str(i)} for i in range(n)]\n")
     c = generate(code, 60, 1, tmp_path)
     assert not c.ok and "NONE" in c.problem.upper()
+
+
+def test_double_entry_blames_a_generator_with_wrong_answers(tmp_path):
+    # tutor's generator writes a wrong answer for every fifth item; both graders agree it is wrong
+    bad_gen = GEN_B.replace('"answer": str(a + b)})', '"answer": str(a + b + (1 if len(out) % 5 == 0 else 0))})')
+    e = generate(GEN_A, 40, 11, tmp_path).items
+    t = generate(bad_gen, 40, 12, tmp_path).items
+    de = double_entry(e, GRADE_A, t, GRADE_B_AGREES, tmp_path)
+    assert not de.passed() and not de.ambiguous() and de.bad_generator() == "tutor"
+    assert de.bad_answers_tutor_side

@@ -159,7 +159,7 @@ def build_registry(school: "School") -> Registry:
         gen = school.exam.generator()
         if not gen:
             return {"accepted": False, "problem": "write the exam generator first"}
-        items = generate(gen, 40, school.exam.probe_seed + 1, school.exam.workdir).items
+        items = generate(gen, 200, school.exam.probe_seed + 1, school.exam.workdir).items
         chk = check_grader(a.code, items, school.exam.workdir)
         if not chk.ok:
             return {"accepted": False, "problem": chk.problem, "example": chk.preview, "private": "examiner"}
@@ -182,7 +182,7 @@ def build_registry(school: "School") -> Registry:
         gen = school.state.get("train_generator")
         if not gen:
             return {"accepted": False, "problem": "write the training generator first"}
-        items = generate(gen, 40, 8, school.tutor_dir, deny=[school.exam.root]).items
+        items = generate(gen, 200, 8, school.tutor_dir, deny=[school.exam.root]).items
         chk = check_grader(a.code, items, school.tutor_dir, deny=[school.exam.root])
         if not chk.ok:
             return {"accepted": False, "problem": chk.problem, "example": chk.preview}

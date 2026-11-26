@@ -113,6 +113,20 @@ class DoubleEntry(BaseModel):
     examiner_on_tutor_answers: float
     mismatches_examiner_side: list[dict[str, Any]]
     mismatches_tutor_side: list[dict[str, Any]]
+    bad_answers_examiner_side: list[dict[str, Any]] = []
+    bad_answers_tutor_side: list[dict[str, Any]] = []
+
+    def ambiguous(self, bar: float = 0.98) -> bool:
+        """The graders disagree with each other: the syllabus leaves room for two readings."""
+        return self.agreement < bar
+
+    def bad_generator(self, bar: float = 0.98) -> str | None:
+        """Graders agree, but one side's generator writes answers that fail its own rule."""
+        if self.examiner_self < 0.999 or self.tutor_on_examiner_answers < bar:
+            return "examiner"
+        if self.tutor_self < 0.999 or self.examiner_on_tutor_answers < bar:
+            return "tutor"
+        return None
 
     def passed(self, bar: float = 0.98) -> bool:
         return self.agreement >= bar and self.tutor_on_examiner_answers >= bar and self.examiner_on_tutor_answers >= bar
@@ -147,7 +161,13 @@ def double_entry(examiner_items: list[dict[str, str]], examiner_grader: str,
     def ex(i: int) -> dict[str, Any]:
         return {"prompt": pairs[i][0][:400], "completion": pairs[i][1][:120], "examiner": se[i], "tutor": st[i]}
 
+    def bad(idx: list[int]) -> list[dict[str, Any]]:
+        return [{"prompt": pairs[i][0][:500], "your_answer": pairs[i][1][:120], "examiner_grade": se[i],
+                 "tutor_grade": st[i]} for i in idx if (se[i] or 0) < 0.999 or (st[i] or 0) < 0.999][:4]
+
     return DoubleEntry(
+        bad_answers_examiner_side=bad(e_gold),
+        bad_answers_tutor_side=bad(t_gold),
         agreement=round(sum(agree) / len(agree), 4),
         n_pairs=len(pairs),
         examiner_self=round(_mean([se[i] for i in e_gold]), 4),

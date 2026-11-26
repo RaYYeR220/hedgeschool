@@ -369,7 +369,25 @@ class School:
             if de.passed(self.cfg.double_entry_bar):
                 return
             if rev == self.cfg.max_revisions:
-                raise RunFailed(f"graders still disagree after {rev} revisions ({de.agreement:.0%})")
+                raise RunFailed(f"double entry still failing after {rev} revisions (agreement {de.agreement:.0%})")
+            culprit = None if de.ambiguous(self.cfg.double_entry_bar) else de.bad_generator(self.cfg.double_entry_bar)
+            if culprit:
+                # the graders agree with each other; one generator writes answers its own rule rejects
+                examples = de.bad_answers_tutor_side if culprit == "tutor" else de.bad_answers_examiner_side
+                self.log.append("school", "double_entry.bad_answers",
+                                {"side": culprit, "examples": examples,
+                                 **({"private": "examiner"} if culprit == "examiner" else {})})
+                if culprit == "tutor":
+                    self.state.pop("train_generator", None)
+                    self.state.pop("reward", None)
+                else:
+                    self.exam.clear_grader()
+                    (self.exam.root / "generator.py").unlink(missing_ok=True)
+                self.agents[culprit]._feedback(
+                    "Both graders agree that some answers your generator writes are wrong under the syllabus "
+                    f"rule. Examples: {json.dumps(examples)[:2500]}. Fix the generator so every answer it writes "
+                    "follows the rule exactly, then resubmit the generator and the grader/reward.")
+                continue
             await self._phase("revise-syllabus")
             await dean.run_until_done(
                 "The two independently written graders disagree on these cases (tutor-side examples): "
