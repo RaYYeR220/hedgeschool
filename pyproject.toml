@@ -27,6 +27,7 @@ campus = [
 
 [project.scripts]
 hedgeschool = "hedgeschool.cli:main"
+hedgeschool-mcp = "hedgeschool.mcp_server:main"
 
 [dependency-groups]
 dev = [
