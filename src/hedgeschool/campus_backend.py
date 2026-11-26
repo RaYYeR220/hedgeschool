@@ -14,6 +14,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tarfile
 from pathlib import Path
 from typing import Any
 
@@ -96,33 +97,47 @@ class VastCampus:
     name = "vast"
 
     def __init__(self, client: VastClient, hf_token: str, hf_namespace: str,
-                 image: str = "pytorch/pytorch:2.9.1-cuda12.8-cudnn9-devel", disk_gb: int = 40):
+                 image: str = "pytorch/pytorch:2.14.0-cuda13.0-cudnn9-runtime", disk_gb: int = 32):
         self.client, self.hf_token, self.ns = client, hf_token, hf_namespace
         self.image, self.disk_gb = image, disk_gb
+        self._uploaded: set[str] = set()
 
     def repo(self, run_id: str) -> str:
         return f"{self.ns}/hedgeschool-{run_id}"
 
+    @staticmethod
+    def url(repo: str, path: str) -> str:
+        return f"https://huggingface.co/{repo}/resolve/main/{path}"
+
     def _upload_bundle(self, run_id: str, bundle: dict[str, Any], files: dict[str, Path]) -> str:
+        """Publish the lesson (training data, reward code, worker code) to the run's public repo.
+
+        The hidden exam never goes here; it stays on the school's machine.
+        """
         from huggingface_hub import HfApi
 
         api = HfApi(token=self.hf_token)
         repo = self.repo(run_id)
-        api.create_repo(repo, private=True, exist_ok=True)
-        b = json.loads(json.dumps(bundle))
-        b.update({"out_dir": "/workspace/out", "hf_repo": repo, "use_vllm": False})
-        b["sft"]["rows"] = "/workspace/bundle/sft.jsonl"
-        b["grpo"]["prompts"] = "/workspace/bundle/grpo.jsonl"
+        if repo in self._uploaded:
+            return repo
+        api.create_repo(repo, private=False, exist_ok=True)
         staging = Path(files["sft.jsonl"]).parent / "upload"
-        staging.mkdir(exist_ok=True)
-        (staging / "bundle.json").write_text(json.dumps(b), encoding="utf-8")
+        if staging.exists():
+            shutil.rmtree(staging)
+        staging.mkdir()
+        b = json.loads(json.dumps(bundle))
+        b.update({"out_dir": "/workspace/hs/out", "hf_repo": repo, "use_vllm": False})
+        b["sft"]["rows"] = self.url(repo, "bundle/sft.jsonl")
+        b["grpo"]["prompts"] = self.url(repo, "bundle/grpo.jsonl")
+        (staging / "bundle.json").write_text(json.dumps(b, indent=1), encoding="utf-8")
         for name, p in files.items():
             shutil.copy(p, staging / name)
-        for name in ("train.py", "common.py", "requirements.txt"):
-            if (CAMPUS_DIR / name).exists():
-                shutil.copy(CAMPUS_DIR / name, staging / name)
-        api.upload_folder(repo_id=repo, folder_path=str(staging), path_in_repo="bundle",
-                          commit_message="lesson bundle")
+        with tarfile.open(staging / "campus.tgz", "w:gz") as tar:
+            for p in sorted(CAMPUS_DIR.iterdir()):
+                if p.suffix in (".py", ".txt", ".sh"):
+                    tar.add(p, arcname=f"campus/{p.name}")
+        api.upload_folder(repo_id=repo, folder_path=str(staging), path_in_repo="bundle", commit_message="lesson bundle")
+        self._uploaded.add(repo)
         return repo
 
     async def launch(self, run_id: str, bundle: dict[str, Any], files: dict[str, Path], *, offer: dict[str, Any] | None,
@@ -130,10 +145,13 @@ class VastCampus:
         assert offer is not None
         repo = await asyncio.to_thread(self._upload_bundle, run_id, bundle, files)
         onstart = (CAMPUS_DIR / "onstart.sh").read_text(encoding="utf-8")
-        env = {"HF_TOKEN": self.hf_token, "HS_REPO": repo, "HS_RESUME": "1" if resume else "0"}
+        env = {"HF_TOKEN": self.hf_token, "HS_BUNDLE_URL": self.url(repo, "bundle/bundle.json"),
+               "HS_CAMPUS_URL": self.url(repo, "bundle/campus.tgz"),
+               # if this school ever loses contact, the worker destroys itself after finishing
+               "HS_EXIT": "destroy", "HS_IDLE_EXIT_S": "900"}
         iid = await self.client.create(int(offer["offer_id"]), image=self.image, onstart=onstart, disk_gb=self.disk_gb,
                                        env=env, label=f"{LABEL_PREFIX}{run_id}", bid=bid)
-        return {"job_id": f"vast-{iid}", "instance_id": iid, "repo": repo, "seen": 0}
+        return {"job_id": f"vast-{iid}", "instance_id": iid, "repo": repo}
 
     async def poll(self, job: dict[str, Any]) -> tuple[str, list[dict[str, Any]]]:
         try:

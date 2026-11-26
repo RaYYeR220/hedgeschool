@@ -87,7 +87,7 @@ def default_query(**overrides: Any) -> dict[str, Any]:
         "rented": {"eq": False},
         "num_gpus": {"eq": 1},
         "cpu_arch": {"eq": "amd64"},
-        "cuda_max_good": {"gte": 12.8},
+        "cuda_max_good": {"gte": 13.0},  # the worker runs torch 2.14 (CUDA 13 driver)
         "reliability2": {"gte": 0.95},
         "order": [["dph_total", "asc"]],
         "type": "on-demand",
