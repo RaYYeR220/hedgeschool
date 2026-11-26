@@ -42,7 +42,7 @@ def test_generate_validates_and_is_deterministic(tmp_path):
     assert not bad.ok and "distinct" in bad.problem
     nondet = generate("import random\ndef generate(n, seed):\n    return [{'prompt': str(random.random()), 'answer': '1'} for _ in range(n)]\n",
                       30, 1, tmp_path)
-    assert not nondet.ok and "deterministic" in nondet.problem
+    assert not nondet.ok and "same n and seed" in nondet.problem
 
 
 def test_grader_must_accept_own_answers(tmp_path):
