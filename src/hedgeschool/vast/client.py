@@ -88,6 +88,7 @@ def default_query(**overrides: Any) -> dict[str, Any]:
         "num_gpus": {"eq": 1},
         "cpu_arch": {"eq": "amd64"},
         "cuda_max_good": {"gte": 13.0},  # the worker runs torch 2.14 (CUDA 13 driver)
+        "compute_cap": {"gte": 800},  # bf16 training needs Ampere or newer
         "reliability2": {"gte": 0.95},
         "order": [["dph_total", "asc"]],
         "type": "on-demand",
