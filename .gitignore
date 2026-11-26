@@ -1,0 +1,38 @@
+# python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# secrets
+.env
+.env.*
+!.env.example
+
+# runtime state
+runs/*/
+!runs/.gitkeep
+work/
+*.sqlite
+*.db
+
+# node
+node_modules/
+.next/
+out/
+.vercel/
+
+plans/
+specs/
+*-internal/
+*-backup*
+*.bundle
+ui-prototypes/
+mockups/
+design-ref/
+variants/
+scratch/
