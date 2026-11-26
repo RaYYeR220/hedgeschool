@@ -1,0 +1,24 @@
+# Campus worker dependencies (Linux GPU hosts, Python 3.11+).
+#
+# torch 2.14.0 on PyPI is built against CUDA 13.0 and needs an NVIDIA driver >= 580.
+# Pick hosts whose max supported CUDA is >= 13.0, or install torch from the cu128
+# index first if the host driver is older.
+torch==2.14.0
+transformers==5.22.2
+trl==1.19.0
+peft==0.22.0
+datasets==5.2.0
+accelerate==1.16.0
+huggingface_hub>=1.31,<3
+safetensors>=0.6.2
+
+# Fast kernels for the Gated-DeltaNet layers of qwen3_5 (pure Python + Triton).
+# Without it the model falls back to slow torch loops; training still works.
+flash-linear-attention==0.6.0
+# causal-conv1d builds CUDA code at install time; only worth it on long runs:
+# causal-conv1d>=1.7.0
+
+# Optional: vLLM generation for GRPO (bundle "use_vllm": true).
+# qwen3_5 support landed in vLLM 0.17.0; TRL 1.19 accepts vllm>=0.23,<0.35.
+# vllm 0.34.0 pins torch==2.14.0 and transformers<5.23, which matches the pins above.
+# vllm==0.34.0
