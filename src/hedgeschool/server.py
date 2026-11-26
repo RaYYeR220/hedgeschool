@@ -111,6 +111,14 @@ def create_app(make_school: Any = None) -> FastAPI:
             raise HTTPException(404, "no such pending request")
         return {"ok": True}
 
+    @app.post("/api/runs/{run_id}/drill/evict")
+    async def drill(run_id: str, x_owner_token: str | None = Header(default=None)) -> dict[str, Any]:
+        require_owner(x_owner_token)
+        school = active.get(run_id)
+        if not school:
+            raise HTTPException(404, "no such active run")
+        return await school.drill_evict(by="owner")
+
     @app.post("/api/enroll")
     async def enroll(body: EnrollBody, x_owner_token: str | None = Header(default=None)) -> dict[str, Any]:
         require_owner(x_owner_token)

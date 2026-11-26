@@ -153,6 +153,9 @@ class VastClient:
     async def destroy(self, instance_id: int) -> None:
         await self._call("DELETE", f"/instances/{instance_id}/")
 
+    async def stop(self, instance_id: int) -> None:
+        await self._call("PUT", f"/instances/{instance_id}/", json={"state": "stopped"})
+
     async def change_bid(self, instance_id: int, price: float) -> None:
         await self._call("PUT", f"/instances/bid_price/{instance_id}/", json={"client_id": "me", "price": price})
 

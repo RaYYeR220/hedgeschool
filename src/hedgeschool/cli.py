@@ -41,6 +41,11 @@ def cmd_decide(a: argparse.Namespace, approved: bool) -> None:
     print(r.status_code, r.text)
 
 
+def cmd_evict(a: argparse.Namespace) -> None:
+    r = httpx.post(f"{a.server}/api/runs/{a.run}/drill/evict", headers=_owner_headers(), timeout=60)
+    print(r.status_code, r.text)
+
+
 def cmd_watch(a: argparse.Namespace) -> None:
     with httpx.stream("GET", f"{a.server}/api/runs/{a.run}/events", timeout=None,
                       headers=_owner_headers() if os.environ.get("HEDGESCHOOL_OWNER_TOKEN") else {}) as r:
@@ -98,6 +103,9 @@ def main() -> None:
         s.add_argument("run")
         s.add_argument("id")
         s.set_defaults(fn=lambda a, v=val: cmd_decide(a, v))
+    s = sub.add_parser("evict", help="eviction drill: stop the lesson's machine as if it were outbid")
+    s.add_argument("run")
+    s.set_defaults(fn=cmd_evict)
     s = sub.add_parser("watch")
     s.add_argument("run")
     s.set_defaults(fn=cmd_watch)

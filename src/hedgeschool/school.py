@@ -223,6 +223,16 @@ class School:
         self.log.append("bursar", "bench.result", {"rows": rows})
         return {"measured": rows}
 
+    async def drill_evict(self, by: str) -> dict[str, Any]:
+        """The owner pulls the machine out from under the lesson, the way a higher bid would."""
+        if not self.job or not self.job.get("instance_id") or not self.vast:
+            raise RuntimeError("no rented lesson to evict")
+        iid = self.job["instance_id"]
+        self.log.append("owner", "drill.evict", {"instance_id": iid, "by": by,
+                                                 "note": "eviction drill: the machine is stopped as if outbid"})
+        await self.vast.stop(iid)
+        return {"stopped": iid}
+
     def _on_evicted(self, tracked: Any) -> None:
         self.evicted = True
 
