@@ -57,14 +57,15 @@ def cmd_watch(a: argparse.Namespace) -> None:
 
 
 def cmd_verify(a: argparse.Namespace) -> None:
-    from .log import load_events, verify_chain
+    from .log import verify_lines
 
-    evs = load_events(Path(a.path))
-    ok, bad = verify_chain(evs)
+    lines = [x for x in Path(a.path).read_text(encoding="utf-8").splitlines() if x.strip()]
+    ok, bad = verify_lines(lines)
     if ok:
-        print(f"ok  {len(evs)} events  head {evs[-1].hash if evs else '-'}")
+        head = json.loads(lines[-1])["hash"] if lines else "-"
+        print(f"ok  {len(lines)} events  head {head}")
         return
-    print(f"BROKEN at event {bad} of {len(evs)}")
+    print(f"BROKEN at event {bad} of {len(lines)}")
     sys.exit(1)
 
 

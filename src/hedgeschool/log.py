@@ -29,16 +29,19 @@ class Event(BaseModel):
     prev: str
     hash: str = ""
 
-    def body(self) -> dict[str, Any]:
-        return self.model_dump(exclude={"hash"})
+
+def body_json(e: Event) -> str:
+    """The exact text that is hashed: the event as JSON without its hash field."""
+    return e.model_dump_json(exclude={"hash"})
 
 
-def canonical(obj: Any) -> bytes:
-    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str).encode()
+def event_hash(body: str) -> str:
+    return hashlib.sha256(body.encode("utf-8")).hexdigest()
 
 
-def event_hash(body: dict[str, Any]) -> str:
-    return hashlib.sha256(canonical(body)).hexdigest()
+def line_of(e: Event) -> str:
+    # the hash is appended as the last field, so a reader can strip it textually and re-hash the rest
+    return body_json(e)[:-1] + f',"hash":"{e.hash}"}}'
 
 
 def load_events(path: Path) -> list[Event]:
@@ -55,9 +58,24 @@ def verify_chain(events: list[Event]) -> tuple[bool, int | None]:
     """Return (True, None) for an intact chain, else (False, index of the first bad event)."""
     prev = GENESIS
     for i, e in enumerate(events):
-        if e.seq != i or e.prev != prev or event_hash(e.body()) != e.hash:
+        if e.seq != i or e.prev != prev or event_hash(body_json(e)) != e.hash:
             return False, i
         prev = e.hash
+    return True, None
+
+
+def verify_lines(lines: list[str]) -> tuple[bool, int | None]:
+    """Byte-level check of a log file, the same way the web viewer does it."""
+    prev = GENESIS
+    for i, line in enumerate(x for x in lines if x.strip()):
+        cut = line.rfind(',"hash":"')
+        if cut < 0 or not line.endswith('"}'):
+            return False, i
+        body, h = line[:cut] + "}", line[cut + 9:-2]
+        e = json.loads(line)
+        if e.get("seq") != i or e.get("prev") != prev or event_hash(body) != h:
+            return False, i
+        prev = h
     return True, None
 
 
@@ -84,12 +102,12 @@ class RunLog:
                 run_id=self.run_id,
                 actor=actor,
                 kind=kind,
-                payload=payload or {},
+                payload=json.loads(json.dumps(payload or {}, default=str)),
                 prev=self.head(),
             )
-            e.hash = event_hash(e.body())
-            with self.path.open("a", encoding="utf-8") as f:
-                f.write(e.model_dump_json() + "\n")
+            e.hash = event_hash(body_json(e))
+            with self.path.open("a", encoding="utf-8", newline="\n") as f:
+                f.write(line_of(e) + "\n")
             self._events.append(e)
             subs = list(self._subs)
         for loop, q in subs:

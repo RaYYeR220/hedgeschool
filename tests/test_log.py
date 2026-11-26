@@ -68,3 +68,15 @@ async def test_subscribe_receives_new_events(tmp_path):
     log.append("dean", "note", {"i": 1})
     second = await anext(stream)
     assert second.seq == 1
+
+
+def test_byte_level_verify_matches(tmp_path):
+    from hedgeschool.log import verify_lines
+
+    log = RunLog(tmp_path / "log.jsonl", run_id="r1")
+    log.append("ledger", "ledger.charge", {"usd": 1e-05, "total": 2.0, "note": "é ✓"})
+    log.append("dean", "note", {"nested": {"b": 1, "a": [0.1, None, True]}})
+    lines = (tmp_path / "log.jsonl").read_text(encoding="utf-8").splitlines()
+    assert verify_lines(lines) == (True, None)
+    lines[1] = lines[1].replace('"b":1', '"b":2')
+    assert verify_lines(lines) == (False, 1)
