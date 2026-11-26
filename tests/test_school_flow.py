@@ -115,6 +115,7 @@ async def test_full_flow(tmp_path):
     assert receipt["scores"]["base"] == 0.0
     assert receipt["scores"]["graduate"] == 1.0
     assert receipt["scores"]["reference"] == pytest.approx(0.5, abs=0.05)
+    assert "base+3shot" in receipt["scores"] and "reference+3shot" in receipt["scores"]
     kinds = [e.kind for e in school.log.events()]
     assert kinds.index("graduate.frozen") < max(i for i, e in enumerate(school.log.events())
                                                 if e.kind == "exam.sat" and e.payload["who"] == "graduate")

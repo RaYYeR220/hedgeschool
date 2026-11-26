@@ -181,18 +181,28 @@ class School:
         self.evicted = True
 
     # ---- exam -----------------------------------------------------------------------------
-    async def sit_exam(self, who: str, adapter: Path | None = None) -> dict[str, Any]:
+    def few_shot_prefix(self, k: int = 3) -> str:
+        """Solved examples drawn from the exam generator with a different seed (never exam items)."""
+        if "few_shot" not in self.state:
+            chk = generate(self.exam.generator() or "", k, self.exam.probe_seed + 99, self.exam.workdir)
+            self.state["few_shot"] = "".join(f"Example {i + 1}:\n{x['prompt']}\nAnswer: {x['answer']}\n\n"
+                                             for i, x in enumerate(chk.items))
+        return "Here are solved examples of this task.\n\n" + self.state["few_shot"] + "Now solve this one.\n\n"
+
+    async def sit_exam(self, who: str, adapter: Path | None = None, shots: int = 0) -> dict[str, Any]:
         items = self.exam.items()
-        prompts = [x["prompt"] for x in items]
+        prefix = self.few_shot_prefix(shots) if shots else ""
+        prompts = [prefix + x["prompt"] for x in items]
+        who = f"{who}+{shots}shot" if shots else who
         t0 = time.time()
-        if who == "reference":
+        if who.startswith("reference"):
             completions = await self.reference.complete(prompts)
             self.ledger.charge("llm", self.reference.take_cost(), {"role": "reference"})
         else:
             completions = await self.evaluator.complete(adapter, prompts, 96)
         grader = self.exam.grader()
         assert grader
-        scores, err = grade_many(grader, list(zip(prompts, completions)), self.exam.workdir)
+        scores, err = grade_many(grader, [(x["prompt"], c) for x, c in zip(items, completions)], self.exam.workdir)
         if not scores:
             raise RunFailed(f"grading failed: {err}")
         acc = sum(s or 0 for s in scores) / len(scores)
@@ -318,9 +328,12 @@ class School:
         if info["gold_pass_rate"] < 0.99:
             raise RunFailed("the exam's own answers do not pass its grader")
         await self._phase("baseline")
+        # the bar: the same student prompted with solved examples, and a 34x larger model with and without them
         await self.sit_exam("base")
+        await self.sit_exam("base", shots=3)
         if self.reference is not None:
             await self.sit_exam("reference")
+            await self.sit_exam("reference", shots=3)
 
     async def _prepare_training(self) -> None:
         await self._phase("training-data")
