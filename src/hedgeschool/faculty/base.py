@@ -89,8 +89,14 @@ class Agent:
     queue: ApprovalQueue
     ledger: Ledger
     max_history: int = 16
+    private: bool = False
     history: list[dict[str, str]] = field(default_factory=list)
     rejections: int = 0
+
+    def _log(self, actor: str, kind: str, payload: dict[str, Any]) -> None:
+        if self.private:
+            payload = {**payload, "private": self.role}
+        self.log.append(actor, kind, payload)
 
     def system_prompt(self) -> str:
         tools = "\n".join(t.signature() for t in self.registry.for_role(self.role))
@@ -125,7 +131,7 @@ class Agent:
 
     def _reject(self, reason: str, raw: Any = None) -> dict[str, Any]:
         self.rejections += 1
-        self.log.append(self.role, "action.rejected", {"reason": reason, "raw": _short(raw, 600) if raw else None})
+        self._log(self.role, "action.rejected", {"reason": reason, "raw": _short(raw, 600) if raw else None})
         self._feedback(f"rejected: {reason}")
         if self.rejections >= 3:
             self.log.append(self.role, "run.paused", {"reason": f"{self.role} produced 3 unusable turns in a row"})
@@ -139,7 +145,7 @@ class Agent:
             raise
         except Exception as exc:
             return self._reject(f"unreadable reply: {exc}")
-        self.log.append(self.role, "agent.turn", {"thought": _short(turn.get("thought", ""), 800),
+        self._log(self.role, "agent.turn", {"thought": _short(turn.get("thought", ""), 800),
                                                   "say": turn.get("say"), "done": bool(turn.get("done"))})
         action = turn.get("action")
         if not action:
@@ -156,7 +162,7 @@ class Agent:
         self.rejections = 0
         est = tool.est_usd(parsed) if tool.est_usd else 0.0
         act = Action(tool=name, args=parsed.model_dump(), actor=self.role, est_usd=est)
-        self.log.append(self.role, "tool.call", {"tool": name, "args": _short(act.args, 1200), "est_usd": round(est, 4)})
+        self._log(self.role, "tool.call", {"tool": name, "args": _short(act.args, 1200), "est_usd": round(est, 4)})
         if tool.risky:
             if block := self.policy.hard_block(act, self.ledger):
                 self.log.append("policy", "tool.blocked", {"tool": name, "reason": block})
@@ -172,10 +178,10 @@ class Agent:
             if inspect.isawaitable(res):
                 res = await res
         except Exception as exc:
-            self.log.append(self.role, "tool.error", {"tool": name, "error": _short(repr(exc), 800)})
+            self._log(self.role, "tool.error", {"tool": name, "error": _short(repr(exc), 800)})
             self._feedback(f"{name} failed: {exc!r}"[:1500])
             return {"done": False, "error": repr(exc)}
-        self.log.append(self.role, "tool.result", {"tool": name, "result": _short(res, 1500)})
+        self._log(self.role, "tool.result", {"tool": name, "result": _short(res, 1500)})
         self._feedback(f"{name} -> {_short(res, 2500)}")
         return {"done": bool(turn.get("done")), "tool": name, "result": res, "say": turn.get("say")}
 
@@ -189,5 +195,5 @@ class Agent:
             last = await self.step(goal, ctx)
             if last.get("done"):
                 return last
-        self.log.append(self.role, "agent.step_limit", {"max_steps": max_steps})
+        self._log(self.role, "agent.step_limit", {"max_steps": max_steps})
         return last

@@ -1,0 +1,209 @@
+"""The four faculty members: their charters and the tools each one may use."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
+
+from pydantic import BaseModel, Field
+
+from ..skillcode import check_grader, generate
+from .base import Registry, Tool
+
+if TYPE_CHECKING:
+    from ..school import School
+
+DEAN = """You are the Dean of Hedgeschool. The school teaches one narrow skill to a small open model \
+(the student, a 0.8B-parameter language model) on GPUs rented by the hour.
+You turn the request into a syllabus that two colleagues implement independently, without ever talking \
+to each other: the Examiner writes a hidden exam, the Tutor writes the training data. If your syllabus \
+is ambiguous their graders disagree and the run stops. So:
+- The skill must be checkable by a short Python function from the prompt text alone (no external data, \
+no network, deterministic).
+- State the exact input format (what every prompt contains), the exact output format (for example \
+"reply with only the offer id"), and the decision rule that defines the single correct answer, with \
+tie-breaks and edge cases spelled out.
+- Every prompt is self-contained: everything needed to answer is inside it.
+- Answers are short (under 40 tokens) so a 0.8B model can learn them in under an hour.
+- The budget you set must not exceed the cap.
+Call write_syllabus. If you are told the two graders disagree, call write_syllabus again with a sharper \
+rule that resolves the listed mismatches. Then finish (done=true)."""
+
+EXAMINER = """You are the Examiner of Hedgeschool. You alone write and hold the hidden exam; nobody \
+else will see your items or your code. Implement the syllabus independently:
+1. write_exam_generator(code): Python defining `generate(n: int, seed: int) -> list[dict]`, each dict \
+{"prompt": str, "answer": str}. Standard library only; all randomness from random.Random(seed). Vary \
+values widely, cover the syllabus edge cases, make about a fifth of the items hard.
+2. write_grader(code): Python defining `grade(prompt: str, completion: str) -> float` in [0, 1]. Parse \
+what you need from the prompt text and recompute the correct answer. Be lenient about surrounding \
+whitespace, letter case and a trailing period; strict about the answer itself. If the output format asks \
+for only the answer, judge the first non-empty line. No file or network access.
+The school checks your code: the generator must be deterministic and varied, and your grader must give \
+1.0 to your own answers. Fix and resubmit when a check fails; finish (done=true) once both pass."""
+
+TUTOR = """You are the Tutor of Hedgeschool. You teach the student, a 0.8B-parameter model. You will never \
+see the exam. Implement the syllabus independently:
+1. write_train_generator(code): Python defining `generate(n: int, seed: int) -> list[dict]` with \
+{"prompt": str, "answer": str}, standard library only, randomness from random.Random(seed). Make the \
+prompts diverse (several phrasings, value ranges, orderings) so the student learns the rule and not the \
+template, while keeping the exact input and output formats from the syllabus.
+2. write_reward(code): Python defining `grade(prompt: str, completion: str) -> float` in [0, 1]. It is \
+the reinforcement-learning reward and must give 1.0 to your own answers.
+3. set_recipe: choose SFT and GRPO sizes. Typical for this student: 1200-2000 SFT rows, 150-300 SFT steps \
+at lr 2e-4, then 40-120 GRPO steps with 4-8 generations at lr 5e-6, max_completion_tokens just above the \
+longest answer.
+Fix and resubmit when a check fails; finish (done=true) once the generator, reward and recipe are set. \
+During training you may be asked to read_metrics and decide whether to stop_training."""
+
+BURSAR = """You are the Bursar of Hedgeschool. You buy GPU time on the Vast.ai marketplace for the lesson \
+and answer for every cent. The student is small (0.8B); any GPU with at least 16 GB of VRAM and CUDA 12.8+ \
+can teach it. Prefer interruptible (bid) instances: they cost a fraction of on-demand, and if the lesson \
+is outbid it resumes from its last checkpoint on another machine. Weigh price, reliability (0.95+), the \
+Vast performance-per-dollar score and network speed (the model downloads take a while on slow links). \
+Estimate the cost as price x hours, including about 15 minutes of setup. Every rental needs the human's \
+sign-off: give a one-line reason with the expected total. Never plan beyond the remaining budget. When \
+you are told the lesson was evicted, search again and rent a new machine to resume. Finish (done=true) \
+once a machine is rented."""
+
+
+class SyllabusArgs(BaseModel):
+    skill_name: str = Field(description="short-kebab-case")
+    summary: str
+    input_format: str
+    output_format: str
+    decision_rule: str
+    examples: list[dict[str, str]] = Field(description="2-4 items {prompt, answer}")
+    success_bar: str
+    budget_usd: float
+
+
+class CodeArgs(BaseModel):
+    code: str
+
+
+class RecipeArgs(BaseModel):
+    sft_rows: int = Field(ge=200, le=4000)
+    sft_steps: int = Field(ge=0, le=600)
+    sft_lr: float = Field(default=2e-4, gt=0, le=1e-3)
+    grpo_steps: int = Field(ge=0, le=300)
+    num_generations: int = Field(default=4, ge=2, le=16)
+    grpo_lr: float = Field(default=5e-6, gt=0, le=1e-4)
+    max_completion_tokens: int = Field(default=64, ge=8, le=512)
+    lora_r: int = Field(default=16, ge=4, le=128)
+
+
+class NoArgs(BaseModel):
+    pass
+
+
+class StopArgs(BaseModel):
+    reason: str
+
+
+class SearchArgs(BaseModel):
+    gpu_names: list[str] | None = None
+    max_dph: float | None = None
+    min_vram_gb: float = 16
+    interruptible: bool = True
+    limit: int = Field(default=12, ge=1, le=30)
+
+
+class RentArgs(BaseModel):
+    offer_id: int
+    gpu_name: str
+    bid: float | None = Field(default=None, description="$/h bid for interruptible; null for on-demand")
+    interruptible: bool = True
+    price_per_hour: float
+    hours_est: float = Field(gt=0, le=6)
+    reason: str
+
+
+def _rent_estimate(a: BaseModel) -> float:
+    return float(a.price_per_hour) * float(a.hours_est)  # type: ignore[attr-defined]
+
+
+def build_registry(school: "School") -> Registry:
+    reg = Registry()
+
+    # Dean
+    def write_syllabus(a: SyllabusArgs) -> dict[str, Any]:
+        if a.budget_usd > school.ledger.cap_usd:
+            raise ValueError(f"budget ${a.budget_usd} is over the ${school.ledger.cap_usd} cap")
+        school.state["syllabus"] = a.model_dump()
+        school.log.append("dean", "syllabus", a.model_dump())
+        return {"saved": True, "revision": school.bump("syllabus_rev")}
+
+    reg.add(Tool("write_syllabus", "set or replace the syllabus", {"dean"}, SyllabusArgs, write_syllabus))
+
+    # Examiner (everything it sees stays private to it)
+    def write_exam_generator(a: CodeArgs) -> dict[str, Any]:
+        chk = generate(a.code, school.cfg.probe_n, school.exam.probe_seed, school.exam.workdir)
+        if not chk.ok:
+            return {"accepted": False, "problem": chk.problem}
+        school.exam.save_generator(a.code)
+        return {"accepted": True, "preview": chk.preview, "private": "examiner"}
+
+    def write_grader(a: CodeArgs) -> dict[str, Any]:
+        gen = school.exam.generator()
+        if not gen:
+            return {"accepted": False, "problem": "write the exam generator first"}
+        items = generate(gen, 40, school.exam.probe_seed + 1, school.exam.workdir).items
+        chk = check_grader(a.code, items, school.exam.workdir)
+        if not chk.ok:
+            return {"accepted": False, "problem": chk.problem, "example": chk.preview, "private": "examiner"}
+        school.exam.save_grader(a.code)
+        return {"accepted": True, "private": "examiner"}
+
+    reg.add(Tool("write_exam_generator", "submit the exam generator code", {"examiner"}, CodeArgs, write_exam_generator))
+    reg.add(Tool("write_grader", "submit the exam grader code", {"examiner"}, CodeArgs, write_grader))
+
+    # Tutor (sandboxed with the exam directory unreadable)
+    def write_train_generator(a: CodeArgs) -> dict[str, Any]:
+        chk = generate(a.code, school.cfg.probe_n, 7, school.tutor_dir, deny=[school.exam.root])
+        if not chk.ok:
+            return {"accepted": False, "problem": chk.problem}
+        school.state["train_generator"] = a.code
+        return {"accepted": True, "preview": chk.preview}
+
+    def write_reward(a: CodeArgs) -> dict[str, Any]:
+        gen = school.state.get("train_generator")
+        if not gen:
+            return {"accepted": False, "problem": "write the training generator first"}
+        items = generate(gen, 40, 8, school.tutor_dir, deny=[school.exam.root]).items
+        chk = check_grader(a.code, items, school.tutor_dir, deny=[school.exam.root])
+        if not chk.ok:
+            return {"accepted": False, "problem": chk.problem, "example": chk.preview}
+        school.state["reward"] = a.code
+        return {"accepted": True}
+
+    def set_recipe(a: RecipeArgs) -> dict[str, Any]:
+        school.state["recipe"] = a.model_dump()
+        school.log.append("tutor", "recipe", a.model_dump())
+        return {"saved": True}
+
+    def read_metrics(_: NoArgs) -> dict[str, Any]:
+        return school.metrics_summary()
+
+    def stop_training(a: StopArgs) -> dict[str, Any]:
+        school.state["stop_requested"] = a.reason
+        return {"stopping": True}
+
+    reg.add(Tool("write_train_generator", "submit the training data generator", {"tutor"}, CodeArgs, write_train_generator))
+    reg.add(Tool("write_reward", "submit the reward / grading function", {"tutor"}, CodeArgs, write_reward))
+    reg.add(Tool("set_recipe", "choose SFT/GRPO sizes", {"tutor"}, RecipeArgs, set_recipe))
+    reg.add(Tool("read_metrics", "latest training metrics", {"tutor"}, NoArgs, read_metrics))
+    reg.add(Tool("stop_training", "stop the lesson early", {"tutor"}, StopArgs, stop_training))
+
+    # Bursar
+    async def market_search(a: SearchArgs) -> dict[str, Any]:
+        return await school.market_search(a.gpu_names, a.max_dph, a.min_vram_gb, a.interruptible, a.limit)
+
+    async def propose_rent(a: RentArgs) -> dict[str, Any]:
+        return await school.rent(a)
+
+    reg.add(Tool("market_search", "search live Vast offers", {"bursar"}, SearchArgs, market_search))
+    reg.add(Tool("propose_rent", "rent a machine for the lesson", {"bursar"}, RentArgs, propose_rent,
+                 risky=True, est_usd=_rent_estimate))
+    return reg
+
+
+CHARTERS = {"dean": DEAN, "examiner": EXAMINER, "tutor": TUTOR, "bursar": BURSAR}
