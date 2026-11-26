@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import random
 import re
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -34,7 +35,7 @@ def normalize(text: str) -> str:
 
 
 def generate(code: str, n: int, seed: int, workdir: Path, deny: list[Path] | None = None,
-             timeout_s: float = 60) -> CodeCheck:
+             timeout_s: float = 60, max_answer_share: float = 0.2) -> CodeCheck:
     r = run_py(code, "generate", {"n": n, "seed": seed}, workdir=workdir, deny_read=deny, timeout_s=timeout_s)
     if not r.ok:
         return CodeCheck(ok=False, problem=f"generate() failed: {r.error}")
@@ -52,6 +53,12 @@ def generate(code: str, n: int, seed: int, workdir: Path, deny: list[Path] | Non
     distinct = len({normalize(x["prompt"]) for x in clean})
     if n >= 20 and distinct < 0.9 * n:
         return CodeCheck(ok=False, problem=f"only {distinct}/{n} distinct prompts; the generator needs more variety")
+    if n >= 40:
+        top, count = Counter(normalize(x["answer"]) for x in clean).most_common(1)[0]
+        if count / n > max_answer_share:
+            return CodeCheck(ok=False, problem=f"the answer '{top}' is correct for {count}/{n} items ({count / n:.0%}); "
+                             f"a model that always says it would score that much. Rebalance so no single answer "
+                             f"covers more than {max_answer_share:.0%} of items.")
     again = run_py(code, "generate", {"n": min(n, 5), "seed": seed}, workdir=workdir, deny_read=deny)
     if not again.ok or [x["prompt"] for x in again.value] != [x["prompt"] for x in clean[: min(n, 5)]]:
         return CodeCheck(ok=False, problem="generate() is not deterministic for a fixed seed")

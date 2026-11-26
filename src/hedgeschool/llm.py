@@ -7,6 +7,7 @@ URL and key change.
 
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 import re
@@ -69,25 +70,37 @@ class LLM:
             body["venice_parameters"] = {"include_venice_system_prompt": False}
         return body
 
-    async def chat(self, messages: list[dict[str, str]], *, temperature: float = 0.3, max_tokens: int = 4096,
+    async def chat(self, messages: list[dict[str, str]], *, temperature: float = 0.3, max_tokens: int = 16000,
                    schema: dict[str, Any] | None = None, http: httpx.AsyncClient | None = None) -> str:
         own = http is None
         http = http or httpx.AsyncClient(timeout=self.timeout)
         try:
             body = self._body(messages, temperature, max_tokens, schema)
-            for attempt in range(3):
-                r = await http.post(f"{self.base_url}/chat/completions", json=body,
-                                    headers={"Authorization": f"Bearer {self.api_key}"})
+            for attempt in range(4):
+                try:
+                    r = await http.post(f"{self.base_url}/chat/completions", json=body,
+                                        headers={"Authorization": f"Bearer {self.api_key}"})
+                except httpx.TransportError:
+                    if attempt == 3:
+                        raise
+                    await asyncio.sleep(2 ** attempt)
+                    continue
                 if r.status_code == 400 and "response_format" in body:
                     body.pop("response_format")  # endpoint without structured output: fall back to prompt-only JSON
                     continue
-                if r.status_code in (429, 500, 502, 503, 504) and attempt < 2:
+                if r.status_code in (429, 500, 502, 503, 504) and attempt < 3:
+                    await asyncio.sleep(2 ** attempt)
                     continue
                 if r.status_code >= 400:
                     raise LLMError(f"{self.provider} HTTP {r.status_code}: {r.text[:300]}")
                 data = r.json()
                 self._account(data.get("usage") or {})
-                return THINK.sub("", data["choices"][0]["message"].get("content") or "").strip()
+                choice = data["choices"][0]
+                text = THINK.sub("", choice["message"].get("content") or "").strip()
+                if not text and choice.get("finish_reason") == "length" and body["max_tokens"] < 32000:
+                    body["max_tokens"] = 32000  # a reasoning model spent its whole budget thinking
+                    continue
+                return text
             raise LLMError(f"{self.provider}: gave up after retries")
         finally:
             if own:

@@ -36,6 +36,9 @@ class ExamStore:
     def save_grader(self, code: str) -> None:
         self._write("grader.py", code)
 
+    def clear_grader(self) -> None:
+        (self.root / "grader.py").unlink(missing_ok=True)
+
     def generator(self) -> str | None:
         return self._read("generator.py")
 
@@ -59,8 +62,11 @@ class ExamStore:
         perm = derangement(len(items), random.Random(seed))
         shuffled, _ = grade_many(grader, [(x["prompt"], items[j]["answer"]) for x, j in zip(items, perm)],
                                  self.workdir)
+        top_answer = max(set(x["answer"] for x in items), key=lambda a: sum(x["answer"] == a for x in items))
+        always_top, _ = grade_many(grader, [(x["prompt"], top_answer) for x in items], self.workdir)
         controls = {
             "gold_pass_rate": round(sum(v or 0 for v in gold) / len(items), 4),
+            "always_most_common_rate": round(sum(v or 0 for v in always_top) / len(items), 4),
             "shuffled_pass_rate": round(sum(v or 0 for v in shuffled) / len(items), 4),
         }
         self._write("seal.json", json.dumps({"seed": seed, "sha256": digest, "n": n, **controls}))

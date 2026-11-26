@@ -64,3 +64,10 @@ def test_double_entry_catches_a_different_rule(tmp_path):
     de = double_entry(e, GRADE_A, t, GRADE_B_WRONG_RULE, tmp_path)
     assert not de.passed()
     assert de.mismatches_examiner_side and de.mismatches_tutor_side
+
+
+def test_guessable_answers_rejected(tmp_path):
+    code = ("import random\ndef generate(n, seed):\n    r = random.Random(seed)\n"
+            "    return [{'prompt': f'case {r.random()}', 'answer': 'NONE' if i % 2 else str(i)} for i in range(n)]\n")
+    c = generate(code, 60, 1, tmp_path)
+    assert not c.ok and "NONE" in c.problem.upper()

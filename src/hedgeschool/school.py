@@ -103,6 +103,17 @@ class School:
             lines.append(_oneline(e))
         return "\n".join(lines[-n:]) or "(empty)"
 
+    def _examiner_missing(self) -> str | None:
+        if not self.exam.generator():
+            return "no accepted exam generator"
+        if not self.exam.grader():
+            return "no accepted grader for the current generator"
+        return None
+
+    def _tutor_missing(self) -> str | None:
+        missing = [k for k in ("train_generator", "reward", "recipe") if k not in self.state]
+        return f"still missing: {', '.join(missing)}" if missing else None
+
     def syllabus_text(self) -> str:
         return json.dumps(self.state["syllabus"], indent=1, ensure_ascii=False)
 
@@ -226,10 +237,10 @@ class School:
             await asyncio.gather(
                 self.agents["examiner"].run_until_done(
                     f"Implement the hidden exam for this syllabus (revision {rev}):\n{syl}",
-                    lambda: self.context_for("examiner"), max_steps=10),
+                    lambda: self.context_for("examiner"), max_steps=12, check=self._examiner_missing),
                 self.agents["tutor"].run_until_done(
                     f"Implement the training generator, the reward and the recipe for this syllabus (revision {rev}):\n{syl}",
-                    lambda: self.context_for("tutor"), max_steps=12),
+                    lambda: self.context_for("tutor"), max_steps=14, check=self._tutor_missing),
             )
             if not (self.exam.generator() and self.exam.grader()):
                 raise RunFailed("the examiner did not produce a working exam")

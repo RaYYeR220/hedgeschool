@@ -24,6 +24,7 @@ no network, deterministic).
 tie-breaks and edge cases spelled out.
 - Every prompt is self-contained: everything needed to answer is inside it.
 - Answers are short (under 40 tokens) so a 0.8B model can learn them in under an hour.
+- The answer must not be guessable: no single answer (like NONE, yes, or a common label) may be right for more than a fifth of the items, and the space of possible answers should be wide.
 - The budget you set must not exceed the cap.
 Call write_syllabus. If you are told the two graders disagree, call write_syllabus again with a sharper \
 rule that resolves the listed mismatches. Then finish (done=true)."""
@@ -140,7 +141,9 @@ def build_registry(school: "School") -> Registry:
         if not chk.ok:
             return {"accepted": False, "problem": chk.problem}
         school.exam.save_generator(a.code)
-        return {"accepted": True, "preview": chk.preview, "private": "examiner"}
+        school.exam.clear_grader()  # a new generator must be re-checked against the grader
+        return {"accepted": True, "preview": chk.preview, "private": "examiner",
+                "note": "submit (or resubmit) the grader next"}
 
     def write_grader(a: CodeArgs) -> dict[str, Any]:
         gen = school.exam.generator()
@@ -162,7 +165,8 @@ def build_registry(school: "School") -> Registry:
         if not chk.ok:
             return {"accepted": False, "problem": chk.problem}
         school.state["train_generator"] = a.code
-        return {"accepted": True, "preview": chk.preview}
+        school.state.pop("reward", None)  # the reward must be re-checked against the new generator
+        return {"accepted": True, "preview": chk.preview, "note": "submit (or resubmit) the reward next"}
 
     def write_reward(a: CodeArgs) -> dict[str, Any]:
         gen = school.state.get("train_generator")

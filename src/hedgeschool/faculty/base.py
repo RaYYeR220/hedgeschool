@@ -186,7 +186,8 @@ class Agent:
         return {"done": bool(turn.get("done")), "tool": name, "result": res, "say": turn.get("say")}
 
     async def run_until_done(self, goal: str, context_fn: Callable[[], str] | Callable[[], Awaitable[str]],
-                             max_steps: int = 14) -> dict[str, Any]:
+                             max_steps: int = 14, check: Callable[[], str | None] | None = None) -> dict[str, Any]:
+        """Step until the agent says it is done and `check` (if given) agrees nothing is missing."""
         last: dict[str, Any] = {}
         for _ in range(max_steps):
             ctx = context_fn()
@@ -194,6 +195,10 @@ class Agent:
                 ctx = await ctx
             last = await self.step(goal, ctx)
             if last.get("done"):
-                return last
+                missing = check() if check else None
+                if not missing:
+                    return last
+                self._log(self.role, "agent.not_done", {"missing": missing})
+                self._feedback(f"Not done yet: {missing}")
         self._log(self.role, "agent.step_limit", {"max_steps": max_steps})
         return last
