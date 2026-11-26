@@ -15,10 +15,11 @@ class NoCampus:
 
 async def main(request: str, model: str) -> None:
     run_id = "dry-" + time.strftime("%H%M%S")
-    school = School(run_id, Path("runs"), SchoolConfig(exam_n=200, probe_n=60),
+    school = School(run_id, Path("runs"), SchoolConfig(exam_n=200, probe_n=60), resources=sys.argv[3:] or None,
                     llm_for=lambda role: LLM.from_env(model), campus=NoCampus(), evaluator=None)
     t0 = time.time()
     try:
+        await school._load_resources()
         await school._syllabus_and_code(request)
         info = school.exam.seal(200)
         print("SEALED", info)

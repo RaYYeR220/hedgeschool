@@ -11,6 +11,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import shutil
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -47,7 +48,7 @@ class Evaluator(Protocol):
 class SchoolConfig:
     cap_usd: float = 3.0
     exam_n: int = 200
-    probe_n: int = 60
+    probe_n: int = 120
     student: str = "Qwen/Qwen3.5-0.8B"
     double_entry_bar: float = 0.98
     max_revisions: int = 2
@@ -62,7 +63,7 @@ class RunFailed(RuntimeError):
 class School:
     def __init__(self, run_id: str, root: Path, cfg: SchoolConfig, *, llm_for: Any, campus: Campus,
                  evaluator: Evaluator, reference: Any | None = None, vast: Any | None = None,
-                 policy_cfg: PolicyConfig | None = None):
+                 policy_cfg: PolicyConfig | None = None, resources: list[str] | None = None):
         self.run_id, self.cfg = run_id, cfg
         self.dir = Path(root) / run_id
         self.log = RunLog(self.dir / "log.jsonl", run_id)
@@ -74,6 +75,8 @@ class School:
         self.tutor_dir = (self.dir / "tutor").resolve()
         self.tutor_dir.mkdir(parents=True, exist_ok=True)
         self.campus, self.evaluator, self.reference, self.vast = campus, evaluator, reference, vast
+        self.resources = resources or []
+        self.resource_note = ""
         self.state: dict[str, Any] = {}
         self.counters: dict[str, int] = {}
         self.market: list[dict[str, Any]] = []
@@ -209,6 +212,7 @@ class School:
                                                 "student": self.cfg.student,
                                                 "models": {r: a.llm.model for r, a in self.agents.items()}})
         try:
+            await self._load_resources()
             await self._syllabus_and_code(request)
             await self._seal_and_baseline()
             await self._prepare_training()
@@ -223,17 +227,35 @@ class School:
                 await self.watchdog.destroy_all("run ended")
             raise
 
+    async def _load_resources(self) -> None:
+        if not self.resources:
+            return
+        from . import resources as res
+
+        src = self.dir / "resources"
+        notes = []
+        for name in self.resources:
+            info = await res.build(name, src)
+            self.log.append("school", "resource.loaded", {"name": name, **{k: v for k, v in info.items() if k != "gpus"},
+                                                          "gpus": info.get("gpus")})
+            notes.append(f"{info['file']}: {info['note']}; {info['rows']} rows with fields {info['fields']}")
+        for dest in (self.exam.workdir, self.exam.workdir / "double-entry", self.tutor_dir):
+            shutil.copytree(src, dest / "resources", dirs_exist_ok=True)
+        self.resource_note = ("Reference files your generator code may read (read-only, path relative to the working "
+                              "directory, standard json module): " + " | ".join(notes) + ". Build prompts from these "
+                              "real rows. Graders must still judge from the prompt text alone.")
+
     async def _syllabus_and_code(self, request: str) -> None:
         await self._phase("syllabus")
         dean = self.agents["dean"]
         await dean.run_until_done(
-            f"Write the syllabus for this request: \"{request}\". Budget cap ${self.cfg.cap_usd:.2f}.",
+            f"Write the syllabus for this request: \"{request}\". Budget cap ${self.cfg.cap_usd:.2f}. {self.resource_note}",
             lambda: self.context_for("dean"), max_steps=6)
         if "syllabus" not in self.state:
             raise RunFailed("no syllabus")
         for rev in range(self.cfg.max_revisions + 1):
             await self._phase("exam+lessons")
-            syl = self.syllabus_text()
+            syl = self.syllabus_text() + ("\n\n" + self.resource_note if self.resource_note else "")
             await asyncio.gather(
                 self.agents["examiner"].run_until_done(
                     f"Implement the hidden exam for this syllabus (revision {rev}):\n{syl}",
@@ -247,10 +269,26 @@ class School:
             if not all(k in self.state for k in ("train_generator", "reward", "recipe")):
                 raise RunFailed("the tutor did not produce generator, reward and recipe")
             await self._phase("double-entry")
-            e_items = generate(self.exam.generator() or "", self.cfg.probe_n, self.exam.probe_seed + 2,
-                               self.exam.workdir).items
-            t_items = generate(self.state["train_generator"], self.cfg.probe_n, 9, self.tutor_dir,
-                               deny=[self.exam.root]).items
+            e_chk = generate(self.exam.generator() or "", self.cfg.probe_n, self.exam.probe_seed + 2,
+                             self.exam.workdir)
+            t_chk = generate(self.state["train_generator"], self.cfg.probe_n, 9, self.tutor_dir,
+                             deny=[self.exam.root])
+            if not e_chk.ok or not t_chk.ok:
+                # a generator that only worked for the seed it was checked with goes back to its author
+                if rev == self.cfg.max_revisions:
+                    raise RunFailed("a generator keeps failing on fresh seeds")
+                if not e_chk.ok:
+                    self.exam.clear_grader()
+                    (self.exam.root / "generator.py").unlink(missing_ok=True)
+                    self.agents["examiner"]._feedback(f"Your exam generator failed on a fresh seed: {e_chk.problem}. Fix it.")
+                if not t_chk.ok:
+                    self.state.pop("train_generator", None)
+                    self.state.pop("reward", None)
+                    self.agents["tutor"]._feedback(f"Your training generator failed on a fresh seed: {t_chk.problem}. Fix it.")
+                self.log.append("school", "double_entry.generator_failed",
+                                {"examiner": None if e_chk.ok else "failed", "tutor": t_chk.problem})
+                continue
+            e_items, t_items = e_chk.items, t_chk.items
             de = double_entry(e_items, self.exam.grader() or "", t_items, self.state["reward"],
                               self.exam.workdir / "double-entry")
             self.log.append("school", "double_entry", {

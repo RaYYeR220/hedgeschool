@@ -137,7 +137,7 @@ def build_registry(school: "School") -> Registry:
 
     # Examiner (everything it sees stays private to it)
     def write_exam_generator(a: CodeArgs) -> dict[str, Any]:
-        chk = generate(a.code, school.cfg.probe_n, school.exam.probe_seed, school.exam.workdir)
+        chk = generate(a.code, 200, school.exam.probe_seed, school.exam.workdir)
         if not chk.ok:
             return {"accepted": False, "problem": chk.problem}
         school.exam.save_generator(a.code)
@@ -161,7 +161,7 @@ def build_registry(school: "School") -> Registry:
 
     # Tutor (sandboxed with the exam directory unreadable)
     def write_train_generator(a: CodeArgs) -> dict[str, Any]:
-        chk = generate(a.code, school.cfg.probe_n, 7, school.tutor_dir, deny=[school.exam.root])
+        chk = generate(a.code, 200, 7, school.tutor_dir, deny=[school.exam.root])
         if not chk.ok:
             return {"accepted": False, "problem": chk.problem}
         school.state["train_generator"] = a.code
