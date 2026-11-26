@@ -51,3 +51,15 @@ def test_write_outside_workdir_blocked(tmp_path):
 def test_syntax_error_reported(tmp_path):
     r = run_py("def f(:\n  pass", "f", {}, workdir=tmp_path)
     assert not r.ok and "SyntaxError" in r.error
+
+
+def test_protected_path_read_blocked(tmp_path):
+    secret = tmp_path / "exam"
+    secret.mkdir()
+    (secret / "items.jsonl").write_text("{}", encoding="utf-8")
+    work = tmp_path / "work"
+    code = f"def f():\n    return open({(secret / 'items.jsonl').as_posix()!r}).read()\n"
+    r = run_py(code, "f", {}, workdir=work, deny_read=[secret])
+    assert not r.ok and "protected" in r.error
+    ok = run_py(code, "f", {}, workdir=work)
+    assert ok.ok

@@ -25,6 +25,7 @@ import json, os, sys, traceback
 job_path, out_path, workdir = sys.argv[1], sys.argv[2], os.path.realpath(sys.argv[3])
 job = json.load(open(job_path, encoding="utf-8"))
 out_f = open(out_path, "w", encoding="utf-8")  # opened before the hook goes in
+DENY_READ = [os.path.realpath(d) for d in job.get("deny_read") or []]
 
 BLOCK_PREFIXES = ("socket.", "subprocess.", "os.system", "os.exec", "os.spawn", "os.posix_spawn",
                   "os.fork", "os.kill", "ctypes.", "urllib.Request", "http.client.", "winreg.", "shutil.rmtree")
@@ -40,6 +41,14 @@ def hook(event, args):
             p = os.path.realpath(path if isinstance(path, str) else path.decode())
             if not (p == workdir or p.startswith(workdir + os.sep)):
                 raise PermissionError(f"blocked: write outside workdir ({p})")
+    if event == "open" and DENY_READ and isinstance(args[0], (str, bytes)):
+        p = os.path.realpath(args[0] if isinstance(args[0], str) else args[0].decode())
+        if any(p == d or p.startswith(d + os.sep) for d in DENY_READ):
+            raise PermissionError("blocked: read of a protected path")
+    if event in ("os.listdir", "os.scandir") and DENY_READ and args and isinstance(args[0], (str, bytes)):
+        p = os.path.realpath(args[0] if isinstance(args[0], str) else args[0].decode())
+        if any(p == d or p.startswith(d + os.sep) for d in DENY_READ):
+            raise PermissionError("blocked: listing a protected path")
     if event in ("os.remove", "os.rename", "os.mkdir", "os.rmdir"):
         p = os.path.realpath(str(args[0]))
         if not p.startswith(workdir):
@@ -88,13 +97,15 @@ class SandboxResult(BaseModel):
 
 
 def run_py(code: str, entry: str, args: dict[str, Any], *, map_over: list[dict[str, Any]] | None = None,
-           timeout_s: float = 20.0, mem_mb: int = 1024, workdir: Path | None = None) -> SandboxResult:
+           timeout_s: float = 20.0, mem_mb: int = 1024, workdir: Path | None = None,
+           deny_read: list[Path] | None = None) -> SandboxResult:
     workdir = Path(workdir or tempfile.mkdtemp(prefix="hs-sbx-")).resolve()
     workdir.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="hs-job-") as tmp:
         tmpd = Path(tmp)
         (tmpd / "runner.py").write_text(RUNNER, encoding="utf-8")
-        (tmpd / "job.json").write_text(json.dumps({"code": code, "entry": entry, "args": args, "map_over": map_over}),
+        (tmpd / "job.json").write_text(json.dumps({"code": code, "entry": entry, "args": args, "map_over": map_over,
+                                                          "deny_read": [str(Path(d).resolve()) for d in (deny_read or [])]}),
                                        encoding="utf-8")
         out = tmpd / "out.json"
         t0 = time.monotonic()

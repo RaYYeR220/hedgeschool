@@ -1,0 +1,66 @@
+from hedgeschool.skillcode import check_grader, double_entry, generate
+
+GEN_A = '''
+import random
+def generate(n, seed):
+    r = random.Random(seed)
+    out = []
+    for _ in range(n):
+        a, b = r.randint(10, 999), r.randint(10, 999)
+        out.append({"prompt": f"Add {a} and {b}. Reply with the number only.", "answer": str(a + b)})
+    return out
+'''
+GRADE_A = '''
+import re
+def grade(prompt, completion):
+    a, b = map(int, re.findall(r"-?\\d+", prompt)[:2])
+    m = re.search(r"-?\\d+", completion)
+    return float(bool(m) and int(m.group()) == a + b)
+'''
+GEN_B = GEN_A.replace("randint(10, 999)", "randint(1000, 5000)")
+GRADE_B_AGREES = '''
+def grade(prompt, completion):
+    nums = [int(t.strip('.')) for t in prompt.split() if t.strip('.').lstrip('-').isdigit()]
+    try:
+        return 1.0 if int(completion.strip().split()[0]) == nums[0] + nums[1] else 0.0
+    except Exception:
+        return 0.0
+'''
+GRADE_B_WRONG_RULE = '''
+import re
+def grade(prompt, completion):
+    a, b = map(int, re.findall(r"-?\\d+", prompt)[:2])
+    m = re.search(r"-?\\d+", completion)
+    return float(bool(m) and int(m.group()) == a * b)
+'''
+
+
+def test_generate_validates_and_is_deterministic(tmp_path):
+    c = generate(GEN_A, 50, 3, tmp_path)
+    assert c.ok and len(c.items) == 50
+    bad = generate("def generate(n, seed):\n    return [{'prompt': 'same', 'answer': '1'}] * n\n", 50, 3, tmp_path)
+    assert not bad.ok and "distinct" in bad.problem
+    nondet = generate("import random\ndef generate(n, seed):\n    return [{'prompt': str(random.random()), 'answer': '1'} for _ in range(n)]\n",
+                      30, 1, tmp_path)
+    assert not nondet.ok and "deterministic" in nondet.problem
+
+
+def test_grader_must_accept_own_answers(tmp_path):
+    items = generate(GEN_A, 20, 1, tmp_path).items
+    assert check_grader(GRADE_A, items, tmp_path).ok
+    assert not check_grader(GRADE_B_WRONG_RULE, items, tmp_path).ok
+
+
+def test_double_entry_agrees(tmp_path):
+    e = generate(GEN_A, 40, 11, tmp_path).items
+    t = generate(GEN_B, 40, 12, tmp_path).items
+    de = double_entry(e, GRADE_A, t, GRADE_B_AGREES, tmp_path)
+    assert de.passed() and de.agreement == 1.0 and de.n_pairs == 240
+
+
+def test_double_entry_catches_a_different_rule(tmp_path):
+    e = generate(GEN_A, 40, 11, tmp_path).items
+    t = generate(GEN_B.replace("str(a + b)", "str(a * b)"), 40, 12, tmp_path).items
+    de = double_entry(e, GRADE_A, t, GRADE_B_WRONG_RULE, tmp_path)
+    assert not de.passed()
+    assert de.mismatches_examiner_side and de.mismatches_tutor_side
