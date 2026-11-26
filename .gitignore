@@ -36,3 +36,5 @@ mockups/
 design-ref/
 variants/
 scratch/
+runs/.brains.json
+runs/*.json
