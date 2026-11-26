@@ -142,3 +142,51 @@ async def test_tutor_cannot_read_exam(tmp_path):
     from hedgeschool.faculty.roles import CodeArgs
     res = tool.fn(CodeArgs(code=sneaky))
     assert res["accepted"] is False and "protected" in res["problem"]
+
+
+class EvictingCampus(FakeCampus):
+    """First machine gets evicted mid-lesson; the second finishes."""
+
+    def __init__(self, school_ref):
+        super().__init__()
+        self.launches = []
+        self.school_ref = school_ref
+
+    async def launch(self, run_id, bundle, files, *, offer, bid, interruptible, resume):
+        self.launches.append(resume)
+        return {"job_id": f"j{len(self.launches)}", "instance_id": None}
+
+    async def poll(self, job):
+        self.polls += 1
+        if job["job_id"] == "j1":
+            if self.polls == 2:
+                self.school_ref[0].evicted = True  # what the watchdog does on an outbid
+            return "running", [{"phase": "sft", "step": 10 * self.polls, "loss": 1.0}]
+        return "done", [{"phase": "grpo", "step": 10, "reward_mean": 0.9}]
+
+
+async def test_eviction_relocates_and_resumes(tmp_path):
+    sc = scripts()
+    sc["bursar"] += [t("market_search", {"interruptible": True}),
+                     t("propose_rent", {"offer_id": 555, "gpu_name": "RTX 4090", "bid": 0.3, "interruptible": True,
+                                        "price_per_hour": 0.3, "hours_est": 1.0, "reason": "relocate"}, done=True)]
+    ref = [None]
+    campus = EvictingCampus(ref)
+    school = School("r3", tmp_path, SchoolConfig(exam_n=40, probe_n=30, poll_s=0.01),
+                    llm_for=lambda role: ScriptLLM(role, sc[role]), campus=campus, evaluator=FakeEvaluator(),
+                    policy_cfg=PolicyConfig(approval_timeout_s=5))
+    ref[0] = school
+
+    async def fake_search(*a, **k):
+        school.market = [OFFER]
+        return {"offers": [OFFER]}
+
+    school.market_search = fake_search
+    approver = asyncio.create_task(auto_approve(school))
+    try:
+        receipt = await school.run("teach a model to add two numbers")
+    finally:
+        approver.cancel()
+    assert campus.launches == [False, True]
+    assert receipt["relocations"] == 1
+    assert "lesson.evicted" in [e.kind for e in school.log.events()]
