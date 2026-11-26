@@ -51,9 +51,11 @@ prompts diverse (several phrasings, value ranges, orderings) so the student lear
 template, while keeping the exact input and output formats from the syllabus.
 2. write_reward(code): Python defining `grade(prompt: str, completion: str) -> float` in [0, 1]. It is \
 the reinforcement-learning reward and must give 1.0 to your own answers.
-3. set_recipe: choose SFT and GRPO sizes. Typical for this student: 1200-2000 SFT rows, 150-300 SFT steps \
-at lr 2e-4, then 40-120 GRPO steps with 4-8 generations at lr 5e-6, max_completion_tokens just above the \
-longest answer.
+3. set_recipe: choose SFT and GRPO sizes. The lesson runs on a rented GPU where one SFT step (batch 8) takes \
+about 0.3 s, so data is cheap and under-training is the usual failure. For a rule the student can \
+pattern-match: 3000-5000 SFT rows and 600-1000 steps. For a skill that needs real computation (calendar or \
+price arithmetic): 8000-15000 rows and 1500-2500 steps. lr 2e-4 for SFT. Then 80-200 GRPO steps with 8 \
+generations at lr 5e-6 to fix the cases SFT still misses. max_completion_tokens just above the longest answer.
 Fix and resubmit when a check fails; finish (done=true) once the generator, reward and recipe are set. \
 During training you may be asked to read_metrics and decide whether to stop_training."""
 
@@ -84,10 +86,10 @@ class CodeArgs(BaseModel):
 
 
 class RecipeArgs(BaseModel):
-    sft_rows: int = Field(ge=200, le=4000)
-    sft_steps: int = Field(ge=0, le=600)
+    sft_rows: int = Field(ge=200, le=20000)
+    sft_steps: int = Field(ge=0, le=3000)
     sft_lr: float = Field(default=2e-4, gt=0, le=1e-3)
-    grpo_steps: int = Field(ge=0, le=300)
+    grpo_steps: int = Field(ge=0, le=400)
     num_generations: int = Field(default=4, ge=2, le=16)
     grpo_lr: float = Field(default=5e-6, gt=0, le=1e-4)
     max_completion_tokens: int = Field(default=64, ge=8, le=512)

@@ -165,7 +165,7 @@ class School:
         job = await self.campus.launch(self.run_id, bundle, files, offer=offer, bid=a.bid if a.interruptible else None,
                                        interruptible=a.interruptible, resume=bool(self.jobs))
         job.update({"offer": offer, "interruptible": a.interruptible, "price_per_hour": a.price_per_hour,
-                    "started_at": time.time()})
+                    "started_at": time.time(), "backend": self.campus.name})
         self.job = job
         self.jobs.append(job)
         self.evicted = False
@@ -497,7 +497,7 @@ class School:
             "scores": sat,
             "spent_usd": round(self.ledger.spent(), 4),
             "by_source": {k: round(v, 4) for k, v in by_source.items()},
-            "machines": [{"gpu_name": j["offer"]["gpu_name"], "where": j["offer"]["where"],
+            "machines": [{"backend": j.get("backend"), "gpu_name": j["offer"]["gpu_name"], "where": j["offer"]["where"],
                           "price_per_hour": j["price_per_hour"], "interruptible": j["interruptible"]} for j in self.jobs],
             "relocations": max(0, len(self.jobs) - 1),
             "graduate_sha256": self.state.get("graduate_sha256"),
