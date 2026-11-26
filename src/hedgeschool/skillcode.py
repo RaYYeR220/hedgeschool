@@ -59,9 +59,12 @@ def generate(code: str, n: int, seed: int, workdir: Path, deny: list[Path] | Non
             return CodeCheck(ok=False, problem=f"the answer '{top}' is correct for {count}/{n} items ({count / n:.0%}); "
                              f"a model that always says it would score that much. Rebalance so no single answer "
                              f"covers more than {max_answer_share:.0%} of items.")
-    again = run_py(code, "generate", {"n": min(n, 5), "seed": seed}, workdir=workdir, deny_read=deny)
-    if not again.ok or [x["prompt"] for x in again.value] != [x["prompt"] for x in clean[: min(n, 5)]]:
-        return CodeCheck(ok=False, problem="generate() is not deterministic for a fixed seed")
+    # the same (n, seed) must give the same items; n may legitimately shape the draw (e.g. answer quotas)
+    again = run_py(code, "generate", {"n": n, "seed": seed}, workdir=workdir, deny_read=deny, timeout_s=timeout_s)
+    if not again.ok or [x.get("prompt") for x in again.value] != [x["prompt"] for x in clean]:
+        return CodeCheck(ok=False, problem="generate(n, seed) returned different items when called twice with the "
+                         "same n and seed; derive every random choice from random.Random(seed), and never from "
+                         "time, id(), set or dict ordering of unhashable/unsorted data")
     return CodeCheck(ok=True, preview=clean[:3], items=clean)
 
 
