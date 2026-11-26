@@ -1,0 +1,188 @@
+"""Where lessons physically run.
+
+VastCampus rents a Vast.ai instance, ships the lesson bundle through a private
+Hugging Face repo (which also holds the checkpoints, so an evicted lesson can
+resume on any other machine) and reads training metrics from the instance log.
+LocalCampus runs the same worker script on this machine's GPU, for development.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+from .vast import LABEL_PREFIX, VastClient
+
+ROOT = Path(__file__).resolve().parents[2]
+CAMPUS_DIR = ROOT / "campus"
+METRIC = "HSMETRIC "
+
+
+def parse_metrics(text: str) -> list[dict[str, Any]]:
+    out = []
+    for line in text.splitlines():
+        i = line.find(METRIC)
+        if i < 0:
+            continue
+        try:
+            out.append(json.loads(line[i + len(METRIC):]))
+        except json.JSONDecodeError:
+            continue
+    return out
+
+
+def campus_python() -> str:
+    return os.environ.get("HS_CAMPUS_PYTHON", sys.executable)
+
+
+def _local_bundle(bundle: dict[str, Any], files: dict[str, Path], out_dir: Path) -> dict[str, Any]:
+    b = json.loads(json.dumps(bundle))
+    b["sft"]["rows"] = str(files["sft.jsonl"])
+    b["grpo"]["prompts"] = str(files["grpo.jsonl"])
+    b["out_dir"] = str(out_dir)
+    b["hf_repo"] = None
+    b["use_vllm"] = False
+    return b
+
+
+class LocalCampus:
+    name = "local"
+
+    async def launch(self, run_id: str, bundle: dict[str, Any], files: dict[str, Path], *, offer: dict[str, Any] | None,
+                     bid: float | None, interruptible: bool, resume: bool) -> dict[str, Any]:
+        work = Path(files["sft.jsonl"]).parent.parent / "campus-local"
+        work.mkdir(parents=True, exist_ok=True)
+        b = _local_bundle(bundle, files, work / "out")
+        (work / "bundle.json").write_text(json.dumps(b), encoding="utf-8")
+        log = open(work / "train.log", "ab")
+        cmd = [campus_python(), str(CAMPUS_DIR / "train.py"), "--bundle", str(work / "bundle.json")]
+        if resume:
+            cmd.append("--resume")
+        proc = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, cwd=work)
+        return {"job_id": f"local-{proc.pid}", "instance_id": None, "proc": proc, "work": str(work), "offset": 0}
+
+    async def poll(self, job: dict[str, Any]) -> tuple[str, list[dict[str, Any]]]:
+        path = Path(job["work"]) / "train.log"
+        with open(path, "rb") as f:
+            f.seek(job["offset"])
+            chunk = f.read().decode("utf-8", "replace")
+            job["offset"] = f.tell()
+        metrics = parse_metrics(chunk)
+        code = job["proc"].poll()
+        if code is None:
+            return "running", metrics
+        done = (Path(job["work"]) / "out" / "final").exists()
+        return ("done" if code == 0 and done else "failed"), metrics
+
+    async def fetch_final(self, job: dict[str, Any], dest: Path) -> Path:
+        src = Path(job["work"]) / "out" / "final"
+        if dest.exists():
+            shutil.rmtree(dest)
+        shutil.copytree(src, dest)
+        return dest
+
+    async def stop(self, job: dict[str, Any]) -> None:
+        if job["proc"].poll() is None:
+            job["proc"].terminate()
+
+
+class VastCampus:
+    name = "vast"
+
+    def __init__(self, client: VastClient, hf_token: str, hf_namespace: str,
+                 image: str = "pytorch/pytorch:2.9.1-cuda12.8-cudnn9-devel", disk_gb: int = 40):
+        self.client, self.hf_token, self.ns = client, hf_token, hf_namespace
+        self.image, self.disk_gb = image, disk_gb
+
+    def repo(self, run_id: str) -> str:
+        return f"{self.ns}/hedgeschool-{run_id}"
+
+    def _upload_bundle(self, run_id: str, bundle: dict[str, Any], files: dict[str, Path]) -> str:
+        from huggingface_hub import HfApi
+
+        api = HfApi(token=self.hf_token)
+        repo = self.repo(run_id)
+        api.create_repo(repo, private=True, exist_ok=True)
+        b = json.loads(json.dumps(bundle))
+        b.update({"out_dir": "/workspace/out", "hf_repo": repo, "use_vllm": False})
+        b["sft"]["rows"] = "/workspace/bundle/sft.jsonl"
+        b["grpo"]["prompts"] = "/workspace/bundle/grpo.jsonl"
+        staging = Path(files["sft.jsonl"]).parent / "upload"
+        staging.mkdir(exist_ok=True)
+        (staging / "bundle.json").write_text(json.dumps(b), encoding="utf-8")
+        for name, p in files.items():
+            shutil.copy(p, staging / name)
+        for name in ("train.py", "common.py", "requirements.txt"):
+            if (CAMPUS_DIR / name).exists():
+                shutil.copy(CAMPUS_DIR / name, staging / name)
+        api.upload_folder(repo_id=repo, folder_path=str(staging), path_in_repo="bundle",
+                          commit_message="lesson bundle")
+        return repo
+
+    async def launch(self, run_id: str, bundle: dict[str, Any], files: dict[str, Path], *, offer: dict[str, Any] | None,
+                     bid: float | None, interruptible: bool, resume: bool) -> dict[str, Any]:
+        assert offer is not None
+        repo = await asyncio.to_thread(self._upload_bundle, run_id, bundle, files)
+        onstart = (CAMPUS_DIR / "onstart.sh").read_text(encoding="utf-8")
+        env = {"HF_TOKEN": self.hf_token, "HS_REPO": repo, "HS_RESUME": "1" if resume else "0"}
+        iid = await self.client.create(int(offer["offer_id"]), image=self.image, onstart=onstart, disk_gb=self.disk_gb,
+                                       env=env, label=f"{LABEL_PREFIX}{run_id}", bid=bid)
+        return {"job_id": f"vast-{iid}", "instance_id": iid, "repo": repo, "seen": 0}
+
+    async def poll(self, job: dict[str, Any]) -> tuple[str, list[dict[str, Any]]]:
+        try:
+            text = await self.client.logs(job["instance_id"])
+        except Exception:
+            return "running", []
+        metrics = parse_metrics(text)
+        if any(m.get("phase") == "failed" for m in metrics):
+            return "failed", metrics
+        if any(m.get("phase") == "done" for m in metrics):
+            return "done", metrics
+        return "running", metrics
+
+    async def fetch_final(self, job: dict[str, Any], dest: Path) -> Path:
+        from huggingface_hub import snapshot_download
+
+        tmp = Path(await asyncio.to_thread(snapshot_download, repo_id=job["repo"], allow_patterns=["final/*"],
+                                           token=self.hf_token, local_dir=str(dest.parent / "graduate-dl")))
+        if dest.exists():
+            shutil.rmtree(dest)
+        shutil.copytree(tmp / "final", dest)
+        return dest
+
+    async def stop(self, job: dict[str, Any]) -> None:
+        try:
+            await self.client.destroy(job["instance_id"])
+        except Exception:
+            pass
+
+
+class LocalEvaluator:
+    """Sits the exam on this machine, so the hidden items never reach a rented host."""
+
+    def __init__(self, student: str, workdir: Path):
+        self.student, self.workdir = student, Path(workdir)
+
+    async def complete(self, adapter: Path | None, prompts: list[str], max_new_tokens: int) -> list[str]:
+        self.workdir.mkdir(parents=True, exist_ok=True)
+        tag = "graduate" if adapter else "base"
+        items, preds = self.workdir / f"{tag}-items.jsonl", self.workdir / f"{tag}-preds.jsonl"
+        items.write_text("\n".join(json.dumps({"id": i, "prompt": p}) for i, p in enumerate(prompts)) + "\n",
+                         encoding="utf-8")
+        cmd = [campus_python(), str(CAMPUS_DIR / "evaluate.py"), "--model", self.student, "--items", str(items),
+               "--out", str(preds), "--max_new_tokens", str(max_new_tokens)]
+        if adapter:
+            cmd += ["--adapter", str(adapter)]
+        proc = await asyncio.create_subprocess_exec(*cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT)
+        out, _ = await proc.communicate()
+        if proc.returncode != 0:
+            raise RuntimeError(f"evaluate.py failed: {out.decode(errors='replace')[-1500:]}")
+        rows = {r["id"]: r["completion"] for r in map(json.loads, preds.read_text(encoding="utf-8").splitlines())}
+        return [rows.get(i, "") for i in range(len(prompts))]
