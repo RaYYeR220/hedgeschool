@@ -11,6 +11,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import os
 import shutil
 import time
 from dataclasses import dataclass
@@ -271,7 +272,17 @@ class School:
 
     # ---- the run ----------------------------------------------------------------------------
     async def _phase(self, name: str) -> None:
+        self._charge_brains()
         self.log.append("school", "phase", {"name": name, "spent_usd": round(self.ledger.spent(), 4)})
+
+    def _charge_brains(self) -> None:
+        """When the faculty runs on our own rented GPU, bill this run for the time it used it."""
+        dph = float(os.environ.get("HS_BRAINS_DPH") or 0)
+        now = time.time()
+        last = self.state.setdefault("brains_billed_at", now)
+        if dph and now > last:
+            self.ledger.charge("vast.brains", dph * (now - last) / 3600, {"dph": dph})
+        self.state["brains_billed_at"] = now
 
     async def run(self, request: str) -> dict[str, Any]:
         self.log.append("school", "run.start", {"request": request, "cap_usd": self.cfg.cap_usd,

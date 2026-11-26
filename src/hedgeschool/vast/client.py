@@ -130,9 +130,14 @@ class VastClient:
         return [Offer.from_api(o) for o in data.get("offers", [])]
 
     async def create(self, offer_id: int, *, image: str, onstart: str, disk_gb: int, env: dict[str, str],
-                     label: str, bid: float | None = None, runtype: str = "ssh_direct") -> int:
-        body: dict[str, Any] = {"image": image, "onstart": onstart, "disk": disk_gb, "env": env,
+                     label: str, bid: float | None = None, runtype: str = "ssh_direct",
+                     args_str: str | None = None) -> int:
+        body: dict[str, Any] = {"image": image, "disk": disk_gb, "env": env,
                                 "label": label, "runtype": runtype, "cancel_unavail": True}
+        if onstart:
+            body["onstart"] = onstart
+        if args_str:
+            body["args_str"] = args_str
         if bid is not None:
             body["price"] = round(bid, 4)
         data = await self._call("PUT", f"/asks/{offer_id}/", json=body)

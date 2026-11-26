@@ -54,7 +54,7 @@ class LLM:
     def from_env(cls, model: str | None = None) -> "LLM":
         provider = os.environ.get("HS_LLM_PROVIDER", "venice")
         if provider == "vast":
-            return cls(os.environ["HS_VAST_LLM_URL"].rstrip("/"), os.environ.get("VAST_API_KEY", ""),
+            return cls(os.environ["HS_VAST_LLM_URL"].rstrip("/"), os.environ.get("HS_VAST_LLM_KEY", ""),
                        model or os.environ.get("HS_VAST_LLM_MODEL", "inkling-2-mini"), provider="vast")
         return cls("https://api.venice.ai/api/v1", os.environ["VENICE_API_KEY"],
                    model or os.environ.get("HS_LLM_MODEL", "inkling-2-mini"), provider="venice")
