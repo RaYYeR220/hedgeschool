@@ -60,7 +60,7 @@ and answer for every cent. The student is small (0.8B); any GPU with at least 16
 can teach it. Prefer interruptible (bid) instances: they cost a fraction of on-demand, and if the lesson \
 is outbid it resumes from its last checkpoint on another machine. Weigh price, reliability (0.95+), the \
 Vast performance-per-dollar score and network speed (the model downloads take a while on slow links). \
-Estimate the cost as price x hours, including about 15 minutes of setup. Every rental needs the human's \
+Estimate the cost as price x hours, including about 15 minutes of setup. When two offers are close, you may bench_offers first: it times a real training step on each, so you can compare dollars per step instead of trusting the listed performance score. Every rental needs the human's \
 sign-off: give a one-line reason with the expected total. Never plan beyond the remaining budget. When \
 you are told the lesson was evicted, search again and rent a new machine to resume. Finish (done=true) \
 once a machine is rented."""
@@ -106,6 +106,12 @@ class SearchArgs(BaseModel):
     min_vram_gb: float = 16
     interruptible: bool = True
     limit: int = Field(default=12, ge=1, le=30)
+
+
+class BenchArgs(BaseModel):
+    offer_ids: list[int] = Field(min_length=1, max_length=2)
+    interruptible: bool = True
+    reason: str
 
 
 class RentArgs(BaseModel):
@@ -204,7 +210,17 @@ def build_registry(school: "School") -> Registry:
     async def propose_rent(a: RentArgs) -> dict[str, Any]:
         return await school.rent(a)
 
+    async def bench_offers(a: BenchArgs) -> dict[str, Any]:
+        return await school.bench_offers(a.offer_ids, a.interruptible)
+
+    def _bench_estimate(a: BaseModel) -> float:
+        rows = [o for o in school.market if o["offer_id"] in a.offer_ids]  # type: ignore[attr-defined]
+        return sum(o["price_per_hour"] for o in rows) * 0.25
+
     reg.add(Tool("market_search", "search live Vast offers", {"bursar"}, SearchArgs, market_search))
+    reg.add(Tool("bench_offers", "rent 1-2 offers for ~10 minutes to time a real training step on each "
+                 "(returns measured seconds per step and dollars per 1000 steps)", {"bursar"}, BenchArgs, bench_offers,
+                 risky=True, est_usd=_bench_estimate))
     reg.add(Tool("propose_rent", "rent a machine for the lesson", {"bursar"}, RentArgs, propose_rent,
                  risky=True, est_usd=_rent_estimate))
     return reg

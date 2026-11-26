@@ -159,11 +159,32 @@ class VastCampus:
         except Exception:
             return "running", []
         metrics = parse_metrics(text)
-        if any(m.get("phase") == "failed" for m in metrics):
-            return "failed", metrics
         if any(m.get("phase") == "done" for m in metrics):
             return "done", metrics
+        if any(m.get("phase") == "failed" or (m.get("phase") == "exit" and m.get("rc")) for m in metrics):
+            return "failed", metrics
         return "running", metrics
+
+    async def bench(self, run_id: str, bundle: dict[str, Any], files: dict[str, Path], offer: dict[str, Any],
+                    bid: float | None) -> int:
+        """Rent a machine only to time a fixed training micro-run; it destroys itself afterwards."""
+        repo = await asyncio.to_thread(self._upload_bundle, run_id, bundle, files)
+        env = {"HS_MODE": "bench", "HS_CAMPUS_URL": self.url(repo, "bundle/campus.tgz"), "HS_EXIT": "destroy"}
+        onstart = (CAMPUS_DIR / "onstart.sh").read_text(encoding="utf-8")
+        return await self.client.create(int(offer["offer_id"]), image=self.image, onstart=onstart,
+                                        disk_gb=self.disk_gb, env=env, label=f"{LABEL_PREFIX}{run_id}:bench", bid=bid)
+
+    async def bench_result(self, instance_id: int) -> dict[str, Any] | None:
+        try:
+            text = await self.client.logs(instance_id)
+        except Exception:
+            return None
+        for m in parse_metrics(text):
+            if m.get("phase") == "bench":
+                return m.get("result") or {"error": "no result"}
+            if m.get("phase") == "exit" and m.get("rc"):
+                return {"error": f"bench exited with {m.get('rc')}"}
+        return None
 
     async def fetch_final(self, job: dict[str, Any], dest: Path) -> Path:
         from huggingface_hub import snapshot_download

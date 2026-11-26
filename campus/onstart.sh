@@ -49,6 +49,13 @@ fi
 $PY -m pip install -q --upgrade pip
 $PY -m pip install -q -r "$W/campus/requirements.txt" || finish 3
 
+# 2b. Benchmark-only machines: measure one fixed training micro-run and leave.
+if [ "${HS_MODE:-train}" = bench ]; then
+  R=$($PY "$W/campus/bench.py" --steps "${HS_BENCH_STEPS:-20}" | tail -1)
+  echo "HSMETRIC {\"phase\":\"bench\",\"result\":${R:-null}}"
+  HS_IDLE_EXIT_S=30 finish 0
+fi
+
 # 3. Bundle (and vLLM only when the bundle asks for it)
 if [ -z "${HS_BUNDLE_URL:-}" ]; then echo "HS_BUNDLE_URL not set"; finish 2; fi
 curl -fsSL --retry 5 "$HS_BUNDLE_URL" -o "$W/bundle.json" || finish 4

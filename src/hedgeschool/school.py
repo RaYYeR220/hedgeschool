@@ -177,6 +177,52 @@ class School:
             self.watchdog.track(job["instance_id"], a.price_per_hour, a.interruptible, "lesson")
         return {"instance_id": job.get("instance_id"), "status": "starting"}
 
+    async def bench_offers(self, offer_ids: list[int], interruptible: bool) -> dict[str, Any]:
+        offers = [o for o in self.market if o["offer_id"] in offer_ids]
+        if len(offers) != len(offer_ids):
+            raise ValueError("benchmark only offers from the latest market_search results")
+        if not hasattr(self.campus, "bench"):
+            return {"skipped": f"the {self.campus.name} campus cannot rent benchmark machines"}
+        bundle, files = self.state["bundle"], self.state["bundle_files"]
+        ids = await asyncio.gather(*(self.campus.bench(self.run_id, bundle, files, o,
+                                                       o["price_per_hour"] if interruptible else None) for o in offers))
+        for iid, o in zip(ids, offers):
+            self.log.append("campus", "bench.launch", {"instance_id": iid, "gpu_name": o["gpu_name"], "where": o["where"],
+                                                       "price_per_hour": o["price_per_hour"]})
+            if self.watchdog:
+                self.watchdog.track(iid, o["price_per_hour"], interruptible, "bench")
+        results: dict[int, dict[str, Any]] = {}
+        deadline = time.time() + 20 * 60
+        while len(results) < len(ids) and time.time() < deadline:
+            await asyncio.sleep(self.cfg.poll_s)
+            if self.watchdog:
+                await self.watchdog.tick()
+            for iid, o in zip(ids, offers):
+                if iid in results:
+                    continue
+                r = await self.campus.bench_result(iid)
+                if r is None:
+                    continue
+                results[iid] = r
+                if self.watchdog and iid in self.watchdog.tracked:
+                    await self.watchdog._destroy(self.watchdog.tracked[iid], "benchmark finished")
+        rows = []
+        for iid, o in zip(ids, offers):
+            r = results.get(iid) or {"error": "no result in 20 minutes"}
+            row = {"offer_id": o["offer_id"], "gpu_name": o["gpu_name"], "where": o["where"],
+                   "price_per_hour": o["price_per_hour"], "listed_perf_per_dollar": o["perf_per_dollar"]}
+            if "step_s" in r:
+                row.update(step_s=r["step_s"], tokens_per_s=r.get("tokens_per_s"),
+                           usd_per_1k_steps=round(o["price_per_hour"] * r["step_s"] * 1000 / 3600, 4))
+            else:
+                row["error"] = r.get("error")
+            rows.append(row)
+            if self.watchdog and iid in self.watchdog.tracked:
+                await self.watchdog._destroy(self.watchdog.tracked[iid], "benchmark window closed")
+        rows.sort(key=lambda x: x.get("usd_per_1k_steps", 1e9))
+        self.log.append("bursar", "bench.result", {"rows": rows})
+        return {"measured": rows}
+
     def _on_evicted(self, tracked: Any) -> None:
         self.evicted = True
 

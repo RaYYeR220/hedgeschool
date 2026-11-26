@@ -28,7 +28,7 @@ class PolicyConfig(BaseModel):
     approval_timeout_s: float = 900.0
 
 
-RENT_TOOLS = {"propose_rent", "relocate"}
+RENT_TOOLS = {"propose_rent", "relocate", "bench_offers"}
 
 
 class Policy:
@@ -38,7 +38,8 @@ class Policy:
     def needs_approval(self, action: Action, ledger: Ledger) -> str | None:
         a = action.args
         if action.tool in RENT_TOOLS:
-            parts = [f"rent {a.get('gpu_name', 'a GPU')} (est ${action.est_usd:.2f})"]
+            what = f"{len(a['offer_ids'])} machines for a benchmark" if "offer_ids" in a else a.get("gpu_name", "a GPU")
+            parts = [f"rent {what} (est ${action.est_usd:.2f})"]
             if not a.get("interruptible", True):
                 parts.append("on-demand instance")
             bid = a.get("bid")
