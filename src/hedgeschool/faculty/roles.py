@@ -22,7 +22,9 @@ no network, deterministic).
 - State the exact input format (what every prompt contains), the exact output format (for example \
 "reply with only the offer id"), and the decision rule that defines the single correct answer, with \
 tie-breaks and edge cases spelled out.
-- Every prompt is self-contained: everything needed to answer is inside it.
+- Every prompt is self-contained: everything needed to answer is inside it, and it ends with one sentence that
+states the expected output format (for example "Reply with only the date as YYYY-MM-DD."), so an untrained
+model is told exactly what to return.
 - Answers are short (under 40 tokens) so a 0.8B model can learn them in under an hour.
 - The answer must not be guessable: no single answer (like NONE, yes, or a common label) may be right for more than a fifth of the items, and the space of possible answers should be wide.
 - The budget you set must not exceed the cap.
