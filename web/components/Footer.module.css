@@ -1,0 +1,29 @@
+.foot {
+  border-top: 1px solid var(--line);
+  margin-top: auto;
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  padding-top: 28px;
+  padding-bottom: 36px;
+  font-size: 15px;
+}
+.built {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink-2);
+}
+.links {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  color: var(--ink-3);
+}
+.links a:hover {
+  color: var(--ink);
+}

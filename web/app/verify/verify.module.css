@@ -1,0 +1,268 @@
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 16px 48px;
+  align-items: end;
+  padding-bottom: 32px;
+}
+.head h1 {
+  font-weight: 500;
+  font-size: clamp(44px, 5vw, 64px);
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+.head p {
+  color: var(--ink-2);
+  font-size: 18px;
+  max-width: 36em;
+}
+.head code,
+.edit code {
+  font: 400 13px/1 var(--mono);
+  background: var(--fill-2);
+  border-radius: var(--r-xs);
+  padding: 2px 6px;
+  color: var(--ink);
+}
+
+.tools {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 16px;
+}
+.drop {
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r-lg);
+  padding: 32px 24px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  text-align: center;
+  min-height: 220px;
+  transition: border-color 0.2s var(--ease), background 0.2s var(--ease);
+}
+.dropOn {
+  border-color: var(--acc);
+  background: var(--acc-soft);
+}
+.dropTitle {
+  font-weight: 500;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+.dropSub {
+  color: var(--ink-3);
+  font-size: 14px;
+}
+.side {
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--fill);
+  padding: 20px 22px;
+  display: grid;
+  gap: 18px;
+}
+.actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.paste {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.paste label {
+  font-size: 14px;
+  color: var(--ink-3);
+}
+.paste textarea {
+  width: 100%;
+  resize: vertical;
+  font: 400 12px/1.5 var(--mono);
+  background: rgba(0, 0, 0, 0.16);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-sm);
+  padding: 10px 12px;
+  color: var(--ink);
+}
+.paste textarea:focus {
+  outline: none;
+  border-color: var(--acc);
+}
+.error {
+  margin-top: 20px;
+  color: var(--bad);
+}
+.status {
+  margin-top: 24px;
+  color: var(--ink-3);
+}
+
+.result {
+  margin-top: 28px;
+  display: grid;
+  gap: 16px;
+}
+.verdict {
+  border-radius: var(--r-lg);
+  padding: 22px 24px;
+  border: 1px solid var(--line);
+}
+.verdict h2 {
+  font-weight: 500;
+  font-size: 34px;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+.verdict p {
+  margin-top: 8px;
+  color: var(--ink-2);
+}
+.verdict p :global(.mono) {
+  font-size: 13px;
+  color: var(--ink);
+}
+.ok {
+  border-color: rgba(255, 181, 71, 0.55);
+  background: var(--acc-soft);
+}
+.ok h2 {
+  color: var(--acc);
+}
+.broken {
+  border-color: rgba(255, 143, 120, 0.55);
+  background: var(--bad-soft);
+}
+.broken h2 {
+  color: var(--bad);
+}
+
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.strip i,
+.legend i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+}
+.cOk {
+  background: var(--ink-3);
+}
+.cBad {
+  background: var(--bad);
+  box-shadow: 0 0 0 2px rgba(255, 143, 120, 0.35);
+}
+.cOff {
+  background: transparent;
+  outline: 1px solid var(--line-2);
+  outline-offset: -1px;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.edit,
+.links {
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--fill);
+  padding: 20px 22px;
+}
+.edit h3,
+.links h3 {
+  font-weight: 500;
+  font-size: 21px;
+  letter-spacing: -0.02em;
+  margin-bottom: 8px;
+}
+.edit p {
+  color: var(--ink-2);
+}
+.links ol {
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  margin-top: 6px;
+}
+.links li {
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 14px 16px;
+}
+.linkBad {
+  border-color: rgba(255, 143, 120, 0.6) !important;
+}
+.linkHead {
+  font-size: 17px;
+}
+.linkHead :global(.mono) {
+  font-size: 13px;
+  color: var(--ink-3);
+  margin-right: 6px;
+}
+.links dl {
+  margin-top: 8px;
+  display: grid;
+  gap: 4px;
+}
+.links dl > div {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: 12px;
+  font-size: 14px;
+}
+.links dt {
+  color: var(--ink-3);
+}
+.links dd {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--ink-2);
+  word-break: break-word;
+}
+.no {
+  color: var(--bad) !important;
+}
+.explain {
+  margin-top: 14px;
+  color: var(--ink-2);
+  font-size: 15px;
+  max-width: 52em;
+}
+
+@media (max-width: 900px) {
+  .head,
+  .tools {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 760px) {
+  .head p {
+    font-size: 16px;
+  }
+  .drop {
+    min-height: 160px;
+  }
+  .links dl > div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .verdict h2 {
+    font-size: 28px;
+  }
+}

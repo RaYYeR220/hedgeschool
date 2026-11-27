@@ -1,36 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Hedgeschool web
 
-## Getting Started
-
-First, run the development server:
+The site for Hedgeschool: the landing page, lesson replays, the graduate running in the browser, and a log verifier.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
+npm run build && npm run start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Data
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Everything is rendered from files in `public/`, never from numbers written into the pages.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Path | What it is |
+|---|---|
+| `public/runs/index.json` | the run ids to publish, e.g. `["fixture-dates"]` |
+| `public/runs/<id>/log.jsonl` | the hash-chained event log, one JSON event per line |
+| `public/runs/<id>/summary.json` | scores, controls, double entry, machines, receipt, training metrics |
+| `public/runs/<id>/samples.json` | exam items with every model's recorded answer |
+| `public/data/offers.json` | the Vast offer snapshot the hero globe draws |
 
-## Learn More
+`scripts/export_run.py` in the repository root writes the three run files. Add the id to `index.json` and rebuild.
 
-To learn more about Next.js, take a look at the following resources:
+- `lib/chain.ts` re-hashes a log byte for byte, the same way `hedgeschool verify` does.
+- `lib/replay.ts` turns a log into a timeline and folds events into what the lesson page draws.
+- `lib/graduates.ts` maps a run id to the GGUF the graduate page loads.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Pages
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `/` the claim, the globe, how a lesson runs, why the numbers hold, the latest result
+- `/lessons` every exported run
+- `/lessons/[id]` the replay: chain check, transport, faculty lanes, sign-offs, budget, market, machines, double entry, sealed exam, curves, exam board, checks, receipt, log
+- `/graduate/[run]` the graduate in the browser via wllama (WebGPU, CPU fallback); this route alone is cross-origin isolated (see `next.config.ts`)
+- `/verify` drop or paste a log, or tamper with the sample to see which link breaks
 
-## Deploy on Vercel
+## Live runs
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Set `NEXT_PUBLIC_SCHOOL_API` to a running `hedgeschool serve` (for example `http://localhost:8765`) and the lesson page offers to follow `/api/runs/<id>/events` over server-sent events.

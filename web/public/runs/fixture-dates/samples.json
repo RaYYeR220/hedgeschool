@@ -1,0 +1,458 @@
+[
+ {
+  "id": "q000",
+  "prompt": "Today is Friday, 2024-12-13.\nthe fourth Thursday of next month",
+  "answer": "2025-01-23",
+  "by": {
+   "base+3shot": {
+    "completion": "Today is Friday, 2024-12-13.\nThe fourth Thursday of next month.\n\n1.  **Identify the current month and day:** December 2024.\n2.  **Determine the current date:** December 13, 2024.\n3.  **Find the current month's Thursday:**\n    *   December has 31 days.\n    *   The 1",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "Today is **Friday, December 13, 2024**.\n\nSince the current date is Friday, the **fourth Thursday of next month** (December 2024) will be:\n\n*   **Thursday, December 17, 2024**\n\n*(Note: The next Thursday would be December 21, 2024.)*",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "2025-01-27",
+    "score": 0.0
+   }
+  }
+ },
+ {
+  "id": "q001",
+  "prompt": "Today is Thursday, 2023-02-09.\n15 days after this month starts",
+  "answer": "2023-02-16",
+  "by": {
+   "base+3shot": {
+    "completion": "Today is Thursday, 2023-02-09.\n15 days after this month starts.\n\n1. **Count the days forward from the current date:**\n   - February has 28 days in 2023 (2023 is not a leap year).\n   - Days remaining in February: $28 - 9 = 19$ days.\n   - Days in March: 31 days",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "Today is **Thursday, February 9, 2023**.\n\nTo find the date **15 days after** this month starts, we simply add 15 days to February 9, 2023:\n\n*   February 9 + 1 day = February 10\n*   February 10 + 14 days = February 24\n*   February 24 + 1 day = **February 2",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "2023-02-16",
+    "score": 1.0
+   }
+  }
+ },
+ {
+  "id": "q002",
+  "prompt": "Today is Thursday, 2024-01-11.\n6 working days before the 1st of last month",
+  "answer": "2023-11-23",
+  "by": {
+   "base+3shot": {
+    "completion": "Today is Thursday, 2024-01-11.\n6 working days before the 1st of last month.\n\n1.  **Last month**: January 2024.\n2.  **1st of last month**: January 1st, 2024.\n3.  **6 working days before**: January 1st minus 6 days.\n    *   Jan 1 - 1 =",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "Today is **Thursday, January 11, 2024**.\n\nTo find the date 6 working days before the 1st of last month:\n1.  Start from **January 11, 2024**.\n2.  Subtract 1 day: **January 10**.\n3.  Subtract 2 days: **January 9**.\n4.  Subtract 3 days: **January 8**.\n",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "2023-11-23",
+    "score": 1.0
+   }
+  }
+ },
+ {
+  "id": "q003",
+  "prompt": "Today is Thursday, 2026-01-01.\nthe fourth Wednesday of last month",
+  "answer": "2025-12-24",
+  "by": {
+   "base+3shot": {
+    "completion": "Today is Thursday, 2026-01-01.\nThe fourth Wednesday of last month.\n\n1.  **Identify the current date:** 2026-01-01 (Thursday).\n2.  **Determine the current month:** January.\n3.  **Calculate the number of days in the current month:** January has 31 days.\n4.  **Calculate the number of days remaining in",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "Today is **Thursday, January 1, 2026**.\n\nSince the current date is January 1, 2026, the **fourth Wednesday of last month** would be **January 1, 2025**.\n\n*   **Last Month**: January 2025\n*   **Fourth Wednesday**: January 1, 2025\n\n*(Note: If you meant the fourth Wednesday of the *current",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "2025-12-27",
+    "score": 0.0
+   }
+  }
+ },
+ {
+  "id": "q004",
+  "prompt": "Today is Wednesday, 2026-01-07.\n29 days after last month starts",
+  "answer": "2025-12-30",
+  "by": {
+   "base+3shot": {
+    "completion": "Today is Wednesday, 2026-01-07.\n29 days after last month starts\n\n**Step-by-step Calculation:**\n1.  **Identify the reference point:** \"last month\" refers to the previous month. Since today is January 7, 2026, \"last month\" is December 2025.\n2.  **Count the days:** We need to find the date that is 2",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "Today is **Wednesday, January 7, 2026**.\n\nSince the last month started on **January 1, 2026**, the current date is exactly **29 days** into that month.\n\nTo calculate the day of the week for January 29, 2026:\n1.  **January 1, 2026** is a **Wednesday**.\n2.  Adding 29 days",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "2025-12-30",
+    "score": 1.0
+   }
+  }
+ },
+ {
+  "id": "q005",
+  "prompt": "Today is Sunday, 2023-02-26.\nthe third Saturday after next month starts",
+  "answer": "2023-03-18",
+  "by": {
+   "base+3shot": {
+    "completion": "Today is Sunday, 2023-02-26.\nThe instruction is to find the **third Saturday** after the **next month starts**.\n\n1.  **Identify the current month and day**: February 2023.\n2.  **Determine the next month**: February 2023 has 28 days.\n3.  **Calculate the start of the next month**:\n    *   February ",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "Today is **Sunday, February 26, 2023**.\n\nSince the current date is Sunday, the **third Saturday after next month** (February 2024) will be:\n\n*   **Saturday, February 27, 2024**\n\n*(Note: February 2024 is a leap year, so February has 29 days. The days of the week shift by one day each month, but",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "2023-03-18",
+    "score": 1.0
+   }
+  }
+ },
+ {
+  "id": "q006",
+  "prompt": "Today is Thursday, 2026-03-19.\nthe second Thursday after this month starts",
+  "answer": "2026-03-12",
+  "by": {
+   "base+3shot": {
+    "completion": "Today is Thursday, 2026-03-19.\nThe second Thursday after this month starts.\n\n1.  **Identify the current month's start date:** Today is March 19, 2026.\n2.  **Determine the target date:** The second Thursday after March 19, 2026.\n3.  **Count the Thursdays:**\n    *   March 19",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "Today is **Thursday, March 19, 2026**.\n\nSince the current date is a Thursday, the **second Thursday** of the month (March) is the **third Thursday** of the month.\n\nCounting the Thursdays in March:\n1. March 1st\n2. March 5th\n3. **March 9th**\n4. March 13th\n5. March 17th\n6",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "2026-03-10",
+    "score": 0.0
+   }
+  }
+ },
+ {
+  "id": "q007",
+  "prompt": "Today is Tuesday, 2026-01-20.\nten working days before the 1st of last month",
+  "answer": "2025-11-17",
+  "by": {
+   "base+3shot": {
+    "completion": "Today is Tuesday, 2026-01-20.\nTen working days before the 1st of last month.\n\n1.  **Calculate the day of the week:**\n    *   Today: Tuesday\n    *   10 days back: Tuesday - 10 days = **Thursday**\n\n2.  **Determine the month:**\n    *   Today is January 2026.\n    *   Going",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "Today is **Tuesday, January 20, 2026**.\n\nTo find the date **ten working days before** the 1st of last month:\n\n1.  **Start from the 1st of last month**: January 1st.\n2.  **Count back 10 days**:\n    *   1st (Jan 1)\n    *   2nd (Jan 2)\n    *   ",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "2025-11-18",
+    "score": 0.0
+   }
+  }
+ },
+ {
+  "id": "q008",
+  "prompt": "Today is Saturday, 2023-02-18.\nthe first Sunday of this month",
+  "answer": "2023-02-05",
+  "by": {
+   "base+3shot": {
+    "completion": "Today is Saturday, 2023-02-18.\nThe first Sunday of this month is February 19th.\nThe difference between February 19th and February 18th is 1 day.\nSince today is Saturday, the next Sunday is the following day.\nAnswer: 2023-02-19",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "Today is **Saturday, February 18, 2023**.\n\nSince February 18th is a Saturday, the **first Sunday of this month** (February) is **February 24, 2023**.",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "2023-02-04",
+    "score": 0.0
+   }
+  }
+ },
+ {
+  "id": "q009",
+  "prompt": "Today is Tuesday, 2024-08-06.\n5 working days before the 1st of this month",
+  "answer": "2024-07-25",
+  "by": {
+   "base+3shot": {
+    "completion": "Today is Tuesday, 2024-08-06.\n5 working days before the 1st of this month.\n\n1.  **Tuesday** (Today)\n2.  **Monday**\n3.  **Sunday**\n4.  **Saturday**\n5.  **Friday**\n\nThe 1st of this month is **Friday**.\n\nTo find the date 5 working days *before* Friday:\n*  ",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "Today is **Tuesday, August 6, 2024**.\n\nTo find the date **5 working days before** the 1st of this month:\n\n1.  Start from **Tuesday, August 6, 2024**.\n2.  Move forward 5 days:\n    *   August 7 (Monday)\n    *   August 8 (Tuesday)\n    *   August 9 (Wednesday)\n    *",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "2024-07-24",
+    "score": 0.0
+   }
+  }
+ },
+ {
+  "id": "q010",
+  "prompt": "Today is Tuesday, 2026-03-17.\n14 days after next month starts",
+  "answer": "2026-04-15",
+  "by": {
+   "base+3shot": {
+    "completion": "Today is Tuesday, 2026-03-17.\n14 days after next month starts.\n\n1. **Identify the current month and day:**\n   - Current date: March 17, 2026.\n   - Current month: March.\n\n2. **Determine the next month:**\n   - March has 31 days.\n   - March 17 + 14 days = March",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "Today is **Tuesday, March 17, 2026**.\n\nSince the current date is March 17, 2026, and you are asking for the date **14 days after next month starts**, we need to determine what \"next month starts\" means in this context.\n\nAssuming \"next month\" refers to the upcoming month following today (April 2026),",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "2026-04-15",
+    "score": 1.0
+   }
+  }
+ },
+ {
+  "id": "q011",
+  "prompt": "Today is Tuesday, 2025-01-28.\n27 days after last month starts",
+  "answer": "2024-12-28",
+  "by": {
+   "base+3shot": {
+    "completion": "Today is Tuesday, 2025-01-28.\n27 days after last month starts.\n\n1.  **Identify the current month and day:** January 2025.\n2.  **Determine the number of days in the current month:** January has 31 days.\n3.  **Calculate the number of days remaining in the current month:** $31 - 28 = 3$ days",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "Today is **Tuesday, January 28, 2025**.\n\nTo find the date **27 days after** the last month (January), we simply add 27 days to the current date:\n\n*   January has 31 days.\n*   From January 28th, we count forward:\n    *   28 days to end of January.\n    *   31 days into February.\n    *",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "2024-12-28",
+    "score": 1.0
+   }
+  }
+ },
+ {
+  "id": "q012",
+  "prompt": "Today is Wednesday, 2026-01-21.\ntwenty-one days after last month starts",
+  "answer": "2025-12-22",
+  "by": {
+   "base+3shot": {
+    "completion": "Today is Wednesday, 2026-01-21.\nTwenty-one days after last month starts.\n\n1.  **Identify the current date:** 2026-01-21.\n2.  **Determine the \"last month\":** The current month is January (2026). The last month is December (2025).\n3.  **Calculate the duration:** 21 days",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "Today is **Wednesday, January 21, 2026**.\n\nSince the last month started on **January 2025**, and today is **January 2026**, the time difference is exactly **21 days**.\n\nThis means:\n*   **21 days after** the last month (January 2025) is **January 2026**.\n*   The current date is **Wednesday, January",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "2025-12-22",
+    "score": 1.0
+   }
+  }
+ },
+ {
+  "id": "q013",
+  "prompt": "Today is Monday, 2024-01-15.\nthe fourth Monday after last month starts",
+  "answer": "2023-12-25",
+  "by": {
+   "base+3shot": {
+    "completion": "Today is Monday, 2024-01-15.\nThe fourth Monday after last month starts.\n\n1.  **Last Monday**: January 15, 2024.\n2.  **Second Monday**: January 22, 2024.\n3.  **Third Monday**: January 29, 2024.\n4.  **Fourth Monday**: February 1, 2",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "Today is **Monday, January 15, 2024**.\n\nSince the current date is Monday, the **fourth Monday after last month** (January 15th) is **Thursday, January 20, 2024**.",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "2023-12-27",
+    "score": 0.0
+   }
+  }
+ },
+ {
+  "id": "q014",
+  "prompt": "Today is Friday, 2023-09-15.\n12 days after this month starts",
+  "answer": "2023-09-13",
+  "by": {
+   "base+3shot": {
+    "completion": "Today is Friday, 2023-09-15.\n12 days after this month starts.\n\n1. **Count forward 12 days:**\n   - Day 1: Friday\n   - Day 2: Saturday\n   - Day 3: Sunday\n   - Day 4: Monday\n   - Day 5: Tuesday\n   - Day 6: Wednesday\n   - Day 7: Thursday\n   - Day",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "Today is **Friday, September 15, 2023**.\n\nTo find the date **12 days after** today:\n1.  Start with the current date: **September 15, 2023**.\n2.  Add 12 days:\n    *   September 15 + 15 days = September 30\n    *   September 30 + 12 days = **October ",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "2023-09-13",
+    "score": 1.0
+   }
+  }
+ },
+ {
+  "id": "q015",
+  "prompt": "Today is Friday, 2025-09-12.\neight working days before the 1st of last month",
+  "answer": "2025-07-22",
+  "by": {
+   "base+3shot": {
+    "completion": "Today is Friday, 2025-09-12.\nEight working days before the 1st of last month.\n\n1.  **Calculate the day of the week**:\n    *   Today: Friday\n    *   1 week = 7 days\n    *   8 weeks = 56 days\n    *   Total days passed = 56 + 8 = 64 days.\n    *   Friday",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "Today is **Friday, September 12, 2025**.\n\nTo calculate the time difference between today and \"eight working days before the 1st of last month\":\n\n1.  **Identify the reference date**: The 1st of last month is **September 1, 2025**.\n2.  **Count back 8 working days**:\n    *   September 1st (1st)\n    *  ",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "2025-07-21",
+    "score": 0.0
+   }
+  }
+ },
+ {
+  "id": "q016",
+  "prompt": "Today is Tuesday, 2026-11-24.\ntwo working days before the 1st of next month",
+  "answer": "2026-11-27",
+  "by": {
+   "base+3shot": {
+    "completion": "Today is Tuesday, 2026-11-24.\nTwo working days before the 1st of next month.\n\n1.  **Identify the target date:** The 1st of the next month.\n    *   Current date: 2026-11-24.\n    *   Next month: 2026-12.\n    *   Target date: 2026",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "Today is **Tuesday, November 24, 2026**.\n\nSince you mentioned \"two working days before the 1st of next month,\" let's calculate the date:\n*   The 1st of next month is **November 1, 2026**.\n*   Two working days before that would be **November 1, 2025**.\n\nSo, the current date is **November 24, ",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "2026-11-28",
+    "score": 0.0
+   }
+  }
+ },
+ {
+  "id": "q017",
+  "prompt": "Today is Sunday, 2023-01-01.\n6 working days before the 1st of last month",
+  "answer": "2022-11-23",
+  "by": {
+   "base+3shot": {
+    "completion": "Today is Sunday, 2023-01-01.\n6 working days before the 1st of last month.\n\n1.  **Last month**: January 2023.\n2.  **1st of last month**: January 1, 2023.\n3.  **6 working days before**:\n    *   January 1st (Today)\n    *   January 2nd\n   ",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "Today is **Sunday, January 1, 2023**.\n\nTo find the date 6 working days before the 1st of last month:\n1.  Start from **January 1, 2023** (Sunday).\n2.  Count forward 6 days:\n    *   January 2 (Mon)\n    *   January 3 (Tue)\n    *   January 4 (Wed)\n    *",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "2022-11-23",
+    "score": 1.0
+   }
+  }
+ },
+ {
+  "id": "q018",
+  "prompt": "Today is Thursday, 2025-03-20.\n5 working days before the 1st of next month",
+  "answer": "2025-03-25",
+  "by": {
+   "base+3shot": {
+    "completion": "Today is Thursday, 2025-03-20.\n5 working days before the 1st of next month.\n\n1.  **Next month**: April 2025.\n2.  **1st of next month**: April 1, 2025.\n3.  **5 working days before April 1st**:\n    *   March 31st (1 day)\n    *  ",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "Today is **Thursday, March 20, 2025**.\n\nTo find the date **5 working days before** the 1st of next month:\n\n1.  Start from **March 20, 2025**.\n2.  Subtract 1 day: **March 19, 2025**.\n3.  Subtract 2 days: **March 18, 2025**.\n",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "2025-03-25",
+    "score": 1.0
+   }
+  }
+ },
+ {
+  "id": "q019",
+  "prompt": "Today is Thursday, 2023-03-23.\n18 days after last month starts",
+  "answer": "2023-02-19",
+  "by": {
+   "base+3shot": {
+    "completion": "Today is Thursday, 2023-03-23.\n18 days after last month starts.\n\n1. **Identify the current date:** 2023-03-23 (Thursday).\n2. **Determine the \"last month\":** The current month is March (2023). The last month before March is February (2023).\n3. **Calculate the duration:** 18",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "Today is **Thursday, March 23, 2023**.\n\nSince the last month started on **March 2023**, the current date is exactly **18 days** after that month began.\n\nHere is the breakdown:\n*   **Last Month Start:** March 2023\n*   **Current Date:** March 23, 2023\n*   **Difference:** 18 days\n\n*(Note",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "2023-02-19",
+    "score": 1.0
+   }
+  }
+ },
+ {
+  "id": "q020",
+  "prompt": "Today is Thursday, 2023-04-13.\n23 days after next month starts",
+  "answer": "2023-05-24",
+  "by": {
+   "base+3shot": {
+    "completion": "Today is Thursday, 2023-04-13.\n23 days after next month starts.\n\n1.  **Identify the current month and day:** April 13, 2023.\n2.  **Determine the next month:** May 2023.\n3.  **Count the days from the 13th of the current month to the 1st of the next month:**\n",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "Today is **Thursday, April 13, 2023**.\n\nSince the current date is April 13, 2023, the next month starts on **May 1, 2023**.\n\nTherefore, **23 days after** the next month starts means:\n*   Start date: May 1, 2023\n*   Add 23 days: May 1 + 23 days",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "2023-05-24",
+    "score": 1.0
+   }
+  }
+ },
+ {
+  "id": "q021",
+  "prompt": "Today is Friday, 2025-01-10.\nthe fourth Monday after last month starts",
+  "answer": "2024-12-23",
+  "by": {
+   "base+3shot": {
+    "completion": "Today is Friday, 2025-01-10.\nThe fourth Monday after last month starts.\n\n1.  **Identify the current date:** 2025-01-10.\n2.  **Determine the month:** January.\n3.  **Count the Mondays:**\n    *   Monday, Jan 10\n    *   Tuesday, Jan 11\n    *   Wednesday, Jan",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "Today is **Friday, January 10, 2025**.\n\nSince the current date is Friday, the **fourth Monday after last month** (January 10th) falls on **Monday, January 14, 2025**.\n\nSo, the event you mentioned is happening on **January 14, 2025**.",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "2024-12-27",
+    "score": 0.0
+   }
+  }
+ },
+ {
+  "id": "q022",
+  "prompt": "Today is Thursday, 2023-03-23.\nthe second Thursday of this month",
+  "answer": "2023-03-09",
+  "by": {
+   "base+3shot": {
+    "completion": "Today is Thursday, 2023-03-23.\nThe second Thursday of this month is the 2nd, 9th, and 16th of the month.\nThe 2nd of March is a Thursday.\nThe 9th of March is a Thursday.\nThe 16th of March is a Thursday.\nThe 20th of March is a Friday.\nThe 23rd of March",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "Today is **Thursday, March 23, 2023**, and it is indeed the **second Thursday** of the month.\n\nHere is the breakdown:\n*   **Total days in March:** 31\n*   **Total days in the month:** 31\n*   **Number of Thursdays:** 2 (March 23 and March 29)\n\nSo, the second Thursday of March 2023 is",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "2023-03-10",
+    "score": 0.0
+   }
+  }
+ },
+ {
+  "id": "q023",
+  "prompt": "Today is Friday, 2026-12-25.\nfive working days before the 1st of next month",
+  "answer": "2026-12-25",
+  "by": {
+   "base+3shot": {
+    "completion": "Today is Friday, 2026-12-25.\nFive working days before the 1st of next month.\n\n1.  **Next Month**: December 2026.\n2.  **1st of Next Month**: December 2026, 01-01.\n3.  **Five Working Days Before**:\n    *   Dec 25 (Fri)\n    *   Dec ",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "Today is **Friday, December 25, 2026**.\n\nSince you mentioned \"five working days before the 1st of next month,\" let's calculate the date:\n*   **Today:** Friday, Dec 25, 2026\n*   **5 working days before:** Dec 20, 2026 (Friday)\n*   **1st of next month:** Dec 26, 2",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "2026-12-25",
+    "score": 1.0
+   }
+  }
+ }
+]
