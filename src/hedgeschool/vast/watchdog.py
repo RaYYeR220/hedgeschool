@@ -55,6 +55,9 @@ class Watchdog:
     async def _destroy(self, t: Tracked, reason: str) -> None:
         try:
             await self.client.destroy(t.id)
+        except Exception as exc:
+            if "no_such_instance" not in str(exc) and "404" not in str(exc):
+                raise  # anything but "already gone" is a real problem
         finally:
             self.tracked.pop(t.id, None)
             self.log.append("watchdog", "instance.destroyed", {"id": t.id, "reason": reason, "role": t.role})

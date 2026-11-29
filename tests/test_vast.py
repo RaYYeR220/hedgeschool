@@ -124,3 +124,16 @@ async def test_cap_breach_destroys_everything(env):
     wd.note_activity(6)
     await wd.tick()
     assert sorted(client.destroyed) == [5, 6]
+
+
+async def test_destroying_a_gone_instance_is_fine(env):
+    wd, client, clock, _, log = env
+
+    async def gone(iid):
+        raise RuntimeError('HTTP 404 {"error": "no_such_instance"}')
+
+    client.destroy = gone
+    client.status[9] = "running"
+    wd.track(9, dph=0.36, interruptible=True, role="lesson")
+    await wd.destroy_all("lesson finished")
+    assert 9 not in wd.tracked

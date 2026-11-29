@@ -515,6 +515,7 @@ class School:
         self.log.append("school", "graduate.frozen", {"sha256": h.hexdigest(), "files": len(files)})
         await self.campus.stop(self.job)
         if self.watchdog:
+            self.watchdog.tracked.pop(self.job.get("instance_id"), None)  # campus.stop already destroyed it
             await self.watchdog.destroy_all("lesson finished")
         return adapter
 
