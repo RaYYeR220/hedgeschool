@@ -220,9 +220,17 @@ class LocalEvaluator:
                "--out", str(preds), "--max_new_tokens", str(max_new_tokens)]
         if adapter:
             cmd += ["--adapter", str(adapter)]
-        proc = await asyncio.create_subprocess_exec(*cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT)
-        out, _ = await proc.communicate()
-        if proc.returncode != 0:
+        out = b""
+        for attempt in range(2):
+            env = dict(os.environ)
+            if attempt:
+                env["HF_HUB_OFFLINE"] = "1"  # the student is already cached; don't depend on the Hub twice
+            proc = await asyncio.create_subprocess_exec(*cmd, stdout=asyncio.subprocess.PIPE,
+                                                        stderr=asyncio.subprocess.STDOUT, env=env)
+            out, _ = await proc.communicate()
+            if proc.returncode == 0:
+                break
+        else:
             raise RuntimeError(f"evaluate.py failed: {out.decode(errors='replace')[-1500:]}")
         rows = {r["id"]: r["completion"] for r in map(json.loads, preds.read_text(encoding="utf-8").splitlines())}
         return [rows.get(i, "") for i in range(len(prompts))]

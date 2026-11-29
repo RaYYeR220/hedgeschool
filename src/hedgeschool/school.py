@@ -299,7 +299,7 @@ class School:
             grad = await self.sit_exam("graduate", adapter)
             return await self._receipt(grad)
         except Exception as exc:
-            self.log.append("school", "run.failed", {"error": repr(exc)[:800]})
+            self.log.append("school", "run.failed", {"error": repr(exc)[-1800:]})
             if self.watchdog:
                 await self.watchdog.destroy_all("run ended")
             raise
