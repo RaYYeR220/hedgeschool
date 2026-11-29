@@ -1125,3 +1125,38 @@
     transition: none;
   }
 }
+
+.ownerRow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 10px 0 4px;
+}
+.approveBtn,
+.denyBtn,
+.ownerLink {
+  font: inherit;
+  font-size: 14px;
+  border-radius: 999px;
+  padding: 7px 16px;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: transparent;
+  color: inherit;
+}
+.approveBtn {
+  background: #ffb547;
+  border-color: #ffb547;
+  color: #1f2b28;
+}
+.ownerLink {
+  margin: 10px 0 4px;
+  padding: 4px 12px;
+  font-size: 12px;
+  opacity: 0.8;
+}
+.approveBtn:disabled,
+.denyBtn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

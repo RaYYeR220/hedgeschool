@@ -322,7 +322,7 @@ export function Replay({ id, summary, staticLog, liveApi }: Props) {
 
             <div className={styles.grid3}>
               <MBudget state={state} />
-              <SignoffPanel state={state} now={time} />
+              <SignoffPanel state={state} now={time} live={live && liveApi ? { api: liveApi, runId: id } : null} />
               <MMachines state={state} />
             </div>
 

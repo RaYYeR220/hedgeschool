@@ -211,7 +211,45 @@ const TOOL_LABEL: Record<string, string> = {
   high_bid: "Bid above the threshold",
 };
 
-export function SignoffPanel({ state, now }: { state: ReplayState; now: number }) {
+function OwnerDecision({ live, approvalId }: { live: { api: string; runId: string }; approvalId: string }) {
+  const [token, setToken] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  useEffect(() => setToken(window.localStorage.getItem("hs-owner-token")), []);
+  async function decide(approved: boolean) {
+    if (!token) return;
+    setBusy(true);
+    try {
+      const r = await fetch(`${live.api.replace(/\/$/, "")}/api/runs/${encodeURIComponent(live.runId)}/approvals/${approvalId}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Owner-Token": token },
+        body: JSON.stringify({ approved }),
+      });
+      setNote(r.ok ? (approved ? "Approved" : "Denied") : `Refused (${r.status})`);
+    } catch {
+      setNote("The school did not answer");
+    } finally {
+      setBusy(false);
+    }
+  }
+  if (!token) {
+    return (
+      <button type="button" className={styles.ownerLink} onClick={() => {
+        const t = window.prompt("Owner token for this school");
+        if (t) { window.localStorage.setItem("hs-owner-token", t); setToken(t); }
+      }}>I own this school</button>
+    );
+  }
+  return (
+    <span className={styles.ownerRow}>
+      <button type="button" className={styles.denyBtn} disabled={busy} onClick={() => decide(false)}>Deny</button>
+      <button type="button" className={styles.approveBtn} disabled={busy} onClick={() => decide(true)}>Approve</button>
+      {note ? <span className="mono muted">{note}</span> : null}
+    </span>
+  );
+}
+
+export function SignoffPanel({ state, now, live }: { state: ReplayState; now: number; live?: { api: string; runId: string } | null }) {
   const list = [...state.approvals].reverse();
   const pending = list.filter((a) => a.status === "pending").length;
   return (
@@ -235,6 +273,7 @@ export function SignoffPanel({ state, now }: { state: ReplayState; now: number }
                 {num(args.hours_est) !== undefined ? <div><dt>Hours</dt><dd className="mono">{num(args.hours_est)}</dd></div> : null}
                 {a.est !== undefined ? <div><dt>Estimate</dt><dd className="mono">{usd(a.est, 2)}</dd></div> : null}
               </dl>
+              {a.status === "pending" && live ? <OwnerDecision live={live} approvalId={a.id} /> : null}
               <p className={styles.cardStatus}>
                 {a.status === "pending" ? (
                   <>Waiting for a person · {clock(Math.max(0, left))} left, then it counts as no</>
