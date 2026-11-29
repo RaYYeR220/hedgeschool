@@ -78,6 +78,7 @@ Run `20261129-170913-6019` · 2026-11-29 16:09 UTC · 2240 logged events · chai
 - **Interruptible instances by default.** Bids at or near the minimum, with eviction treated as a normal event rather than a failure.
 - **The instance API end to end.** Create with a bid, poll state, read logs for metrics, stop, destroy; the worker destroys itself if the school ever goes silent.
 - **Benchmark before you buy.** Two candidate machines are timed on the same training micro-run and compared in dollars per 1,000 steps.
+- **What we learned about the bill.** Over the whole build (6.43 GPU-hours, failed runs included) Vast billed $2.19 for GPU time and $2.34 for network traffic and storage. Hosts price traffic very differently (we saw $0 to $53 per TB), and a 17.6 GB model download or a stream of checkpoint uploads can cost more than the GPU itself. The Bursar now reads each offer's transfer price, skips hosts above $10/TB, and lessons checkpoint every 50 steps.
 
 ## Run it
 

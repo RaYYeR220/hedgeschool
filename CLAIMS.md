@@ -35,6 +35,12 @@ Every public number about Hedgeschool, tagged by how you can check it.
 
 The receipt charges GPU time at the price per hour Vast quotes for each instance, the faculty server's time (split between lessons that shared it), and token costs for the hosted 27B reference model. **Vast also bills each host's network traffic separately** (per TB uploaded and downloaded). That is not in the receipt. For lesson A, Vast's invoice shows about $0.37 of traffic on the training host (checkpoint uploads) on top of $0.031 of GPU time. The Bursar now skips hosts that charge more than $10 per TB and checkpoints every 50 steps.
 
+## The whole build on Vast
+
+| Claim | Tier | Evidence |
+|---|---|---|
+| 6.43 GPU-hours on Vast, $2.19 of GPU time and $2.34 of traffic and storage, failed runs included | VERIFIED-LIVE | the account's Vast invoices (`vastai show invoices`), instance by instance |
+
 ## NOT-CLAIMED
 
 - That the graduate beats Qwen3.8-27B. On both skills the 27B model scored higher (99.5% vs 85%, 86% vs 43%). The claim is how far a 0.8B student gets, for how little, at a size that runs in a browser tab.
