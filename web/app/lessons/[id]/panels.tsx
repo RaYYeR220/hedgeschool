@@ -27,6 +27,17 @@ const num = (x: unknown): number | undefined => (typeof x === "number" && Number
 
 /* ---------------------------------------------------------------- faculty lanes */
 
+const SOURCE_LABELS: Record<string, string> = {
+  llm: "Faculty and reference tokens",
+  gpu: "GPU time on Vast",
+  "vast.gpu": "GPU time on Vast",
+  "vast.brains": "Faculty server on Vast",
+};
+
+function sourceLabel(k: string): string {
+  return SOURCE_LABELS[k] ?? k;
+}
+
 export function Lanes({ state, tl, models }: { state: ReplayState; tl: Timeline; models?: Record<string, string> }) {
   return (
     <section className={styles.lanes} aria-label="Faculty">
@@ -188,11 +199,11 @@ export function BudgetPanel({ state }: { state: ReplayState }) {
         {src.length === 0 ? <li><span>Nothing charged yet</span></li> : null}
         {src.map(([k, v]) => (
           <li key={k}>
-            <span>{k === "llm" ? "Faculty and reference tokens" : k === "gpu" ? "GPU time on Vast" : k}</span>
+            <span>{sourceLabel(k)}</span>
             <b>{usd(v, 4)}</b>
           </li>
         ))}
-        {!state.bySource.gpu ? (
+        {!state.bySource.gpu && !state.bySource["vast.gpu"] ? (
           <li>
             <span>GPU time on Vast</span>
             <b>$0.0000</b>
@@ -720,7 +731,7 @@ export function ReceiptPanel({ state, runId }: { state: ReplayState; runId: stri
             <ul className={styles.kv}>
               {Object.entries(bySource).map(([k, v]) => (
                 <li key={k}>
-                  <span>{k === "llm" ? "Faculty and reference tokens" : k === "gpu" ? "GPU time on Vast" : k}</span>
+                  <span>{sourceLabel(k)}</span>
                   <b>{usd(v, 4)}</b>
                 </li>
               ))}
