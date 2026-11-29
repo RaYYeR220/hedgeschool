@@ -293,7 +293,33 @@ export function SignoffPanel({ state, now, live }: { state: ReplayState; now: nu
   );
 }
 
-export function MachinesPanel({ state }: { state: ReplayState }) {
+function DrillButton({ live }: { live: { api: string; runId: string } }) {
+  const [note, setNote] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  async function pull() {
+    const token = window.localStorage.getItem("hs-owner-token");
+    if (!token) { setNote("Owner token needed (use a sign-off card first)"); return; }
+    setBusy(true);
+    try {
+      const r = await fetch(`${live.api.replace(/\/$/, "")}/api/runs/${encodeURIComponent(live.runId)}/drill/evict`, {
+        method: "POST", headers: { "X-Owner-Token": token },
+      });
+      setNote(r.ok ? "Machine stopped. Watch the school move." : `Refused (${r.status})`);
+    } catch {
+      setNote("The school did not answer");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <span className={styles.ownerRow}>
+      <button type="button" className={styles.denyBtn} disabled={busy} onClick={pull}>Eviction drill: pull this machine</button>
+      {note ? <span className="mono muted">{note}</span> : null}
+    </span>
+  );
+}
+
+export function MachinesPanel({ state, live }: { state: ReplayState; live?: { api: string; runId: string } | null }) {
   const ms = state.machines;
   return (
     <Panel title="Machines" aside={<span className="mono">{ms.length}</span>}>
@@ -322,10 +348,13 @@ export function MachinesPanel({ state }: { state: ReplayState }) {
                   {m.ended.why !== "stopped" && ms[i + 1] ? `, moved to ${ms[i + 1].where ?? "another host"}` : ""}
                 </p>
               ) : running && state.lastStep ? (
-                <p className={styles.machineNote}>
-                  <span className={styles.liveDot} aria-hidden="true" />
-                  Teaching · {state.lastStep.phase.toUpperCase()} step {state.lastStep.step}
-                </p>
+                <>
+                  <p className={styles.machineNote}>
+                    <span className={styles.liveDot} aria-hidden="true" />
+                    Teaching · {state.lastStep.phase.toUpperCase()} step {state.lastStep.step}
+                  </p>
+                  {live && m.backend === "vast" ? <DrillButton live={live} /> : null}
+                </>
               ) : null}
             </li>
           );
