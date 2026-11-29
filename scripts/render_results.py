@@ -20,7 +20,7 @@ README = ROOT / "README.md"
 BEGIN, END = "<!-- RESULTS:BEGIN -->", "<!-- RESULTS:END -->"
 
 ROWS = [
-    ("always the most common answer", "control"),
+    ("always the most common answer", "always the most common answer (control)"),
     ("base", "Qwen3.5-0.8B, as released"),
     ("base+3shot", "Qwen3.5-0.8B with 3 solved examples in the prompt"),
     ("reference", "Qwen3.8-27B (34x larger)"),
@@ -47,14 +47,20 @@ def run_block(s: dict) -> str:
         if key in sc and sc[key] is not None:
             lines.append(f"| {label} | {pct(sc[key])} |")
     de = s.get("double_entry", [])
-    lines += ["", f"- Double entry: " + " → ".join(f"{pct(d['agreement'])}" for d in de) +
-              f" agreement between the two independently written graders ({s['syllabus_revisions']} syllabus revision(s)).",
+    moves = len(s.get("machines", [])) - 1
+    drills = s.get("drills", 0)
+    names = {"vast.gpu": "lesson GPU time on Vast", "vast.brains": "faculty server on Vast",
+             "llm": "hosted 27B reference exam and tokens"}
+    moved = (f"; moved machine {moves} time(s)" + (" (owner eviction drill)" if drills else "")) if moves > 0 else ""
+    lines += ["", "- Double entry (two independently written graders): " +
+              " → ".join(f"{pct(d['agreement'])}" for d in de) + " agreement" +
+              (f" over {len(de)} rounds" if len(de) > 1 else "") + ".",
               f"- Exam controls: gold answers pass {pct(s['exam'].get('gold_pass_rate'))}, shuffled answers pass "
               f"{pct(s['exam'].get('shuffled_pass_rate'))}.",
-              f"- Taught on: {machines or '–'}; evictions survived: {s.get('evictions', 0)}.",
-              f"- Tuition: ${r.get('spent_usd', 0):.2f} in total " +
-              "(" + ", ".join(f"{k} ${v:.2f}" for k, v in sorted(r.get("by_source", {}).items())) + ").",
-              f"- Sign-offs asked: {len(s.get('signoffs', []))}; tool calls refused by policy: {s.get('denied_tool_calls', 0)}.",
+              f"- Taught on: {machines or '–'}{moved}.",
+              "- Spent: " + ", ".join(f"{names.get(k, k)} ${v:.2f}" for k, v in sorted(r.get("by_source", {}).items())) +
+              f" (total ${r.get('spent_usd', 0):.2f}; Vast bills each host's network traffic separately, see CLAIMS.md).",
+              f"- Sign-offs asked: {len(s.get('signoffs', []))}; tool calls refused: {s.get('denied_tool_calls', 0)}.",
               ""]
     return "\n".join(lines)
 

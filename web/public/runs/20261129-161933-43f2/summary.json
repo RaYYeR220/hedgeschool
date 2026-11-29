@@ -9770,6 +9770,7 @@
   }
  ],
  "evictions": 0,
+ "drills": 0,
  "signoffs": [
   {
    "reason": "rent 2 machines for a benchmark (est $0.04)",

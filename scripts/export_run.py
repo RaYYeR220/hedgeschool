@@ -63,6 +63,7 @@ def main() -> None:
         "train": [e["payload"] for e in kinds("train.metric")],
         "machines": [e["payload"] for e in kinds("campus.launch")],
         "evictions": len(kinds("lesson.evicted")),
+        "drills": len(kinds("drill.evict")),
         "signoffs": [{"reason": e["payload"]["reason"], "est_usd": e["payload"]["est_usd"]} for e in kinds("approval.request")],
         "denied_tool_calls": len(kinds("tool.denied")),
         "graduate_sha256": (kinds("graduate.frozen") or [{"payload": {}}])[-1]["payload"].get("sha256"),

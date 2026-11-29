@@ -44,10 +44,15 @@ function planOf(s: Summary | null): { total: number; outStep: number; sft: numbe
 function proofLine(id: string, s: Summary): string[] {
   const c = cardOf(id, s);
   const out: string[] = [];
-  if (c.vastMachines > 0) out.push(`Taught on ${c.vastMachines} rented Vast GPU${c.vastMachines > 1 ? "s" : ""}${c.spentUsd != null ? ` for ${usd(c.spentUsd, 2)}` : ""}`);
-  else if (c.spentUsd != null) out.push(`${usd(c.spentUsd, 2)} in tuition`);
   const base = c.scores.base, grad = c.scores.graduate;
   if (typeof base === "number" && typeof grad === "number") out.push(`${pctSmart(base)} → ${pctSmart(grad)} on a hidden${c.examN ? ` ${c.examN}-item` : ""} exam`);
+  const gpu = s.receipt?.by_source?.["vast.gpu"];
+  const m = s.receipt?.machines?.[0];
+  if (typeof gpu === "number" && m?.gpu_name) {
+    out.push(`${usd(gpu, 2)} of GPU time on ${m.interruptible ? "an interruptible " : "a "}${m.gpu_name} rented on Vast`);
+  } else if (c.vastMachines > 0) {
+    out.push(`taught on ${c.vastMachines} rented Vast GPU${c.vastMachines > 1 ? "s" : ""}`);
+  }
   out.push("every step in a verifiable log");
   return out;
 }
@@ -71,7 +76,7 @@ export default function Home() {
               The lesson moves when it&rsquo;s outbid.
             </h1>
             <p className={`${heroStyles.sub} rise`} style={{ ["--d" as string]: ".14s" }}>
-              Hedgeschool teaches a small open model one new skill on the cheapest GPU it can find on Vast. Outbid mid-lesson, it saves a checkpoint, crosses to the next cheapest host and resumes at the same step.
+              Hedgeschool teaches a small open model one new skill on the cheapest GPU it can find on Vast. Outbid mid-lesson, it saves a checkpoint, crosses to the next cheapest host and picks up from its last checkpoint.
             </p>
             <div className={`${heroStyles.ctas} rise`} style={{ ["--d" as string]: ".22s" }}>
               {latest ? (
@@ -147,7 +152,7 @@ export default function Home() {
         <section className={styles.band} aria-labelledby="res-h">
           <Reveal className="wrap">
             <div className={styles.head}>
-              <h2 id="res-h">The latest lesson</h2>
+              <h2 id="res-h">A lesson on Vast</h2>
               <p>
                 {skillTitle(summary.skill)}. Student {modelName(summary.student)}
                 {summary.faculty_models?.dean ? `, faculty ${summary.faculty_models.dean}` : ""}.

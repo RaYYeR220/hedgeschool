@@ -5,7 +5,47 @@
 Irish hedge schools taught in whatever barn was free and moved on when they were found. Hedgeschool teaches on whatever GPU is cheapest on the Vast marketplace right now, and when a higher bid takes the machine, the lesson saves its place and carries on somewhere else.
 
 <!-- RESULTS:BEGIN -->
-_No exported runs yet._
+### vast_gpu_shopping
+
+> Teach a model to shop for a GPU on the Vast.ai marketplace: given a training job's needs (minimum GPU memory in GB, maximum price per hour, minimum reliability) and 4 to 10 marketplace offers, reply with the id of the cheapest offer that meets every requirement, or NONE if no offer does.
+
+Run `20261129-161933-43f2` · 2026-11-29 15:19 UTC · 969 logged events · chain head `6f7df2a391d622f0…`
+
+| Sat the hidden exam (200 items) | Score |
+|---|---|
+| always the most common answer (control) | 12.0% |
+| Qwen3.5-0.8B, as released | 5.5% |
+| Qwen3.5-0.8B with 3 solved examples in the prompt | 19.5% |
+| Qwen3.8-27B (34x larger) | 99.5% |
+| Qwen3.8-27B with 3 solved examples | 99.5% |
+| Qwen3.5-0.8B after its lesson | 85.0% |
+
+- Double entry (two independently written graders): 100.0% agreement.
+- Exam controls: gold answers pass 100.0%, shuffled answers pass 2.0%.
+- Taught on: RTX 3090 (Quebec, CA, $0.079/h, interruptible).
+- Spent: hosted 27B reference exam and tokens $1.95, faculty server on Vast $0.16, lesson GPU time on Vast $0.03 (total $2.14; Vast bills each host's network traffic separately, see CLAIMS.md).
+- Sign-offs asked: 2; tool calls refused: 1.
+
+### casual_date_resolution
+
+> Teach a model to resolve casual date phrases: given today's date (with weekday) and a phrase like 'the second Tuesday after next month starts' or 'three working days before the 1st of next month', reply with the exact calendar date in YYYY-MM-DD.
+
+Run `20261129-170913-6019` · 2026-11-29 16:09 UTC · 2240 logged events · chain head `1e92c575bdd14e2a…`
+
+| Sat the hidden exam (200 items) | Score |
+|---|---|
+| always the most common answer (control) | 2.0% |
+| Qwen3.5-0.8B, as released | 0.5% |
+| Qwen3.5-0.8B with 3 solved examples in the prompt | 2.0% |
+| Qwen3.8-27B (34x larger) | 86.0% |
+| Qwen3.8-27B with 3 solved examples | 82.0% |
+| Qwen3.5-0.8B after its lesson | 43.0% |
+
+- Double entry (two independently written graders): 99.4% → 100.0% agreement over 2 rounds.
+- Exam controls: gold answers pass 100.0%, shuffled answers pass 0.0%.
+- Taught on: RTX 3090 (France, FR, $0.107/h, interruptible), RTX 3090 (France, FR, $0.107/h, interruptible); moved machine 1 time(s) (owner eviction drill).
+- Spent: hosted 27B reference exam and tokens $1.52, faculty server on Vast $0.32, lesson GPU time on Vast $0.09 (total $1.92; Vast bills each host's network traffic separately, see CLAIMS.md).
+- Sign-offs asked: 3; tool calls refused: 0.
 <!-- RESULTS:END -->
 
 ## What happens in a lesson

@@ -62,6 +62,8 @@ export function runCards(): RunCard[] {
     .sort((a, b) => (b.started ?? 0) - (a.started ?? 0));
 }
 
+/** The lesson the landing features: the first entry of runs/index.json (the list order is curated). */
 export function latestRunId(): string | null {
-  return runCards()[0]?.id ?? runIds()[0] ?? null;
+  const first = runIds().find((id) => readSummary(id) !== null);
+  return first ?? runCards()[0]?.id ?? null;
 }

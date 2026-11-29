@@ -12,12 +12,6 @@ export type GraduateModel = {
   sizeMB?: number;
 };
 
-const BASE_STUDENT: GraduateModel = {
-  ggufUrl: "https://huggingface.co/ggml-org/Qwen3.5-0.8B-GGUF/resolve/main/Qwen3.5-0.8B-Q4_0.gguf",
-  title: "Qwen3.5-0.8B, base model (graduate upload pending)",
-  isBase: true,
-  sizeMB: 563,
-};
 
 export const GRADUATES: Record<string, GraduateModel> = {
   "20261129-161933-43f2": {
@@ -26,7 +20,12 @@ export const GRADUATES: Record<string, GraduateModel> = {
     isBase: false,
     sizeMB: 535,
   },
-  "fixture-dates": BASE_STUDENT,
+  "20261129-170913-6019": {
+    ggufUrl: "https://huggingface.co/Rayyer220/hedgeschool-dates/resolve/main/graduate-Q4_K_M.gguf",
+    title: "Hedgeschool graduate: casual dates (Qwen3.5-0.8B, Q4_K_M)",
+    isBase: false,
+    sizeMB: 535,
+  },
 };
 
 export const graduateFor = (runId: string): GraduateModel | null => GRADUATES[runId] ?? null;

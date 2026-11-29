@@ -28,7 +28,7 @@ const site =
   (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
 
 const description =
-  "Hedgeschool teaches a small open model one new skill on the cheapest GPU it can find on Vast. Outbid mid-lesson, it saves a checkpoint, moves to the next cheapest host and resumes at the same step.";
+  "Hedgeschool teaches a small open model one new skill on the cheapest GPU it can find on Vast. Outbid mid-lesson, it saves a checkpoint, moves to the next cheapest host and picks up from its last checkpoint.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site),
