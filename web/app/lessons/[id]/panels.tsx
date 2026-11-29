@@ -340,7 +340,7 @@ export function MachinesPanel({ state, live }: { state: ReplayState; live?: { ap
                   <dd>{m.backend === "vast" ? `Vast instance ${m.instanceId ?? ""}` : m.backend === "local" ? "School GPU (dev run)" : m.backend ?? "–"}</dd>
                 </div>
               </dl>
-              {m.resume && m.fromStep ? <p className={styles.machineNote}>Resumed from {m.fromStep.phase.toUpperCase()} step {m.fromStep.step}</p> : null}
+              {m.resume ? <p className={styles.machineNote}>Continued from the lesson&rsquo;s last checkpoint on the Hugging Face Hub</p> : null}
               {m.ended ? (
                 <p className={`${styles.machineNote} ${styles.machineEnd}`}>
                   {m.ended.why === "outbid" ? "Outbid" : m.ended.why === "drill" ? "Eviction drill" : "Stopped"}
@@ -574,7 +574,11 @@ export function CurvesPanel({ state }: { state: ReplayState }) {
       </Panel>
       <Panel title="GRPO reward" aside={lastRw ? <span className="mono">step {lastRw.step} · {lastRw.v.toFixed(3)}</span> : null}>
         {state.grpo.length === 0 ? (
-          <Empty>Reinforcement with the Tutor&rsquo;s reward starts after SFT. Dots are single steps, the line a moving average.</Empty>
+          <Empty>
+            {state.frozen
+              ? "GRPO ran after SFT, but this log kept only its checkpoint events, not the per-step rewards (a logging bug fixed after these lessons)."
+              : "Reinforcement with the Tutor’s reward starts after SFT. Dots are single steps, the line a moving average."}
+          </Empty>
         ) : (
           <LineChart
             points={state.grpo.map((p) => ({ x: p.step, y: p.v }))}
