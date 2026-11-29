@@ -31,7 +31,8 @@ def cmd_serve(a: argparse.Namespace) -> None:
 
 
 def cmd_enroll(a: argparse.Namespace) -> None:
-    r = httpx.post(f"{a.server}/api/enroll", json={"request": a.request, "cap_usd": a.cap}, headers=_owner_headers())
+    r = httpx.post(f"{a.server}/api/enroll", json={"request": a.request, "cap_usd": a.cap, "resources": a.resource or []},
+                   headers=_owner_headers())
     r.raise_for_status()
     print(r.json()["run_id"])
 
@@ -97,6 +98,7 @@ def main() -> None:
     s = sub.add_parser("enroll")
     s.add_argument("request")
     s.add_argument("--cap", type=float, default=3.0)
+    s.add_argument("--resource", action="append", help="reference material for the faculty, e.g. vast_offers")
     s.set_defaults(fn=cmd_enroll)
     for name, val in (("approve", True), ("deny", False)):
         s = sub.add_parser(name)

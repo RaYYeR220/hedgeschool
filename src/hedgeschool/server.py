@@ -28,6 +28,7 @@ RUNS = Path(os.environ.get("HEDGESCHOOL_RUNS", "runs")).resolve()
 class EnrollBody(BaseModel):
     request: str
     cap_usd: float = 3.0
+    resources: list[str] = []
 
 
 class Decision(BaseModel):
@@ -126,6 +127,7 @@ def create_app(make_school: Any = None) -> FastAPI:
             raise HTTPException(503, "this server only replays runs")
         run_id = time.strftime("%Y%m%d-%H%M%S") + "-" + secrets.token_hex(2)
         school = make_school(run_id, body.cap_usd)
+        school.resources = list(body.resources)
         active[run_id] = school
 
         async def go() -> None:
