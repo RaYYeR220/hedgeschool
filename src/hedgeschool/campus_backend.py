@@ -169,7 +169,8 @@ class VastCampus:
                     bid: float | None) -> int:
         """Rent a machine only to time a fixed training micro-run; it destroys itself afterwards."""
         repo = await asyncio.to_thread(self._upload_bundle, run_id, bundle, files)
-        env = {"HS_MODE": "bench", "HS_CAMPUS_URL": self.url(repo, "bundle/campus.tgz"), "HS_EXIT": "destroy"}
+        env = {"HS_MODE": "bench", "HS_CAMPUS_URL": self.url(repo, "bundle/campus.tgz"), "HS_EXIT": "destroy",
+               "HF_TOKEN": self.hf_token}
         onstart = (CAMPUS_DIR / "onstart.sh").read_text(encoding="utf-8")
         return await self.client.create(int(offer["offer_id"]), image=self.image, onstart=onstart,
                                         disk_gb=self.disk_gb, env=env, label=f"{LABEL_PREFIX}{run_id}:bench", bid=bid)
