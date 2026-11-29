@@ -56,6 +56,17 @@ def check_config(merged_dir):
 
 
 # ----------------------------------------------------------------------------- GGUF
+def fix_tokenizer_class(merged_dir):
+    """Newer transformers write tokenizer_class "Qwen3_5Tokenizer"; the GGUF converter expects the
+    published Qwen2Tokenizer name (same vocabulary and merges)."""
+    p = os.path.join(merged_dir, "tokenizer_config.json")
+    if os.path.exists(p):
+        cfg = json.load(open(p, encoding="utf-8"))
+        if cfg.get("tokenizer_class") == "Qwen3_5Tokenizer":
+            cfg["tokenizer_class"] = "Qwen2Tokenizer"
+            json.dump(cfg, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+
+
 def export_gguf(merged_dir, out_dir, quant):
     llama = os.environ.get("LLAMA_CPP_DIR", os.path.join(HERE, "llama.cpp"))
     exe = os.environ.get("LLAMA_QUANTIZE", os.path.join(HERE, "tools", "llama-bin",
@@ -260,6 +271,7 @@ def main():
     ap.add_argument("--use-merged-chat-template", action="store_true")
     a = ap.parse_args()
     check_config(a.merged_dir)
+    fix_tokenizer_class(a.merged_dir)
     if a.target in ("gguf", "both"):
         export_gguf(a.merged_dir, a.out_dir, a.gguf_quant)
     if a.target in ("onnx", "both"):
