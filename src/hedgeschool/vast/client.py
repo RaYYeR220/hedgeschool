@@ -89,6 +89,7 @@ def default_query(**overrides: Any) -> dict[str, Any]:
         "cpu_arch": {"eq": "amd64"},
         "cuda_max_good": {"gte": 13.0},  # the worker runs torch 2.14 (CUDA 13 driver)
         "compute_cap": {"gte": 800},  # bf16 training needs Ampere or newer
+        "geolocation": {"notin": ["CN"]},  # model and checkpoint downloads come from the Hugging Face Hub
         "reliability2": {"gte": 0.95},
         "order": [["dph_total", "asc"]],
         "type": "on-demand",

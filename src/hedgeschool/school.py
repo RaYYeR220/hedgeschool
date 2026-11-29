@@ -98,7 +98,7 @@ class School:
         self.counters[key] = self.counters.get(key, 0) + 1
         return self.counters[key]
 
-    def context_for(self, role: str, n: int = 28) -> str:
+    def context_for(self, role: str, n: int = 20) -> str:
         lines = []
         for e in self.log.events():
             priv = e.payload.get("private")
@@ -545,6 +545,6 @@ def _jsonl(path: Path, rows: list[dict[str, Any]]) -> None:
 def _oneline(e: Event) -> str:
     p = {k: v for k, v in e.payload.items() if k != "private"}
     body = json.dumps(p, ensure_ascii=False, default=str)
-    if len(body) > 420:
-        body = body[:420] + "..."
+    if len(body) > 300:
+        body = body[:300] + "..."
     return f"#{e.seq} [{e.actor}] {e.kind} {body}"

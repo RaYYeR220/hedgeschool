@@ -88,7 +88,7 @@ class Agent:
     policy: Policy
     queue: ApprovalQueue
     ledger: Ledger
-    max_history: int = 16
+    max_history: int = 10
     private: bool = False
     history: list[dict[str, str]] = field(default_factory=list)
     rejections: int = 0
@@ -112,7 +112,15 @@ class Agent:
         msgs = [{"role": "system", "content": self.system_prompt()}, *self.history[-self.max_history:],
                 {"role": "user", "content": f"GOAL: {goal}\n\nSHARED LOG (latest):\n{context}"}]
         before = self.llm.usage.usd
-        text = await self.llm.chat(msgs, schema=TURN_SCHEMA)
+        try:
+            text = await self.llm.chat(msgs, schema=TURN_SCHEMA)
+        except Exception as exc:
+            if "context" not in str(exc).lower() or len(self.history) < 2:
+                raise
+            # the conversation outgrew the model's window: keep the newest half and try again
+            self.history = self.history[len(self.history) // 2:]
+            msgs = [msgs[0], *self.history, msgs[-1]]
+            text = await self.llm.chat(msgs, schema=TURN_SCHEMA)
         try:
             turn = parse_json(text)
         except Exception as exc:
