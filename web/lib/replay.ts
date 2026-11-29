@@ -207,6 +207,10 @@ export type ReplayState = {
   grpo: { step: number; v: number }[];
   plan: { sft: number; grpo: number } | null;
   lastStep: { phase: string; step: number } | null;
+  /** seq of the event that set lastStep, so a machine shows only steps logged after its launch */
+  lastStepSeq: number;
+  /** any GRPO event (metric or checkpoint) has been logged */
+  grpoSeen: boolean;
   frozen: { seq: number; sha256: string } | null;
   receipt: Payload | null;
   denied: number;
@@ -224,7 +228,7 @@ export function deriveState(tl: Timeline, upto: number, now: number): ReplayStat
     upto, now, phase: null, unsealed: tl.firstExamSat !== null && upto >= 0 && tl.events[upto]?.seq >= tl.firstExamSat,
     lanes, laneMarks, spent: 0, cap: null, deanBudget: null, bySource: {}, charges: [], approvals: [], market: null,
     pickedOffer: null, bench: null, machines: [], doubleEntry: [], syllabusRevisions: 0, examSealed: null, examSat: [],
-    sft: [], grpo: [], plan: null, lastStep: null, frozen: null, receipt: null, denied: 0, rejected: 0, recent: [],
+    sft: [], grpo: [], plan: null, lastStep: null, lastStepSeq: -1, grpoSeen: false, frozen: null, receipt: null, denied: 0, rejected: 0, recent: [],
     finished: false,
   };
   const isFac = (a: string): a is Faculty => (FACULTY as readonly string[]).includes(a);
@@ -357,6 +361,8 @@ export function deriveState(tl: Timeline, upto: number, now: number): ReplayStat
         if (ph === "init") s.plan = { sft: num(p.sft_steps) ?? 0, grpo: num(p.grpo_steps) ?? 0 };
         if ((ph === "sft" || ph === "grpo") && step !== undefined) {
           s.lastStep = { phase: ph, step };
+          s.lastStepSeq = e.seq;
+          if (ph === "grpo") s.grpoSeen = true;
           if (ph === "sft" && num(p.loss) !== undefined) s.sft.push({ step, v: num(p.loss)! });
           const rw = num(p.reward_mean) ?? num(p.reward);
           if (ph === "grpo" && rw !== undefined && p.event === undefined) s.grpo.push({ step, v: rw });

@@ -347,11 +347,15 @@ export function MachinesPanel({ state, live }: { state: ReplayState; live?: { ap
                   {m.ended.at ? ` at ${m.ended.at.phase.toUpperCase()} step ${m.ended.at.step}` : ""}
                   {m.ended.why !== "stopped" && ms[i + 1] ? `, moved to ${ms[i + 1].where ?? "another host"}` : ""}
                 </p>
-              ) : running && state.lastStep ? (
+              ) : running ? (
                 <>
                   <p className={styles.machineNote}>
                     <span className={styles.liveDot} aria-hidden="true" />
-                    Teaching · {state.lastStep.phase.toUpperCase()} step {state.lastStep.step}
+                    {state.lastStep && state.lastStepSeq > m.seq
+                      ? `Teaching · ${state.lastStep.phase.toUpperCase()} step ${state.lastStep.step}`
+                      : m.resume
+                        ? "Starting · loading the checkpoint"
+                        : "Starting"}
                   </p>
                   {live && m.backend === "vast" ? <DrillButton live={live} /> : null}
                 </>
@@ -575,8 +579,8 @@ export function CurvesPanel({ state }: { state: ReplayState }) {
       <Panel title="GRPO reward" aside={lastRw ? <span className="mono">step {lastRw.step} · {lastRw.v.toFixed(3)}</span> : null}>
         {state.grpo.length === 0 ? (
           <Empty>
-            {state.frozen
-              ? "GRPO ran after SFT (its checkpoints are in the log), but its per-step rewards never reached this log from the rented machine."
+            {state.frozen || state.grpoSeen
+              ? "GRPO checkpoints from the rented machine reached this log, but its per-step rewards did not."
               : "Reinforcement with the Tutor’s reward starts after SFT. Dots are single steps, the line a moving average."}
           </Empty>
         ) : (
