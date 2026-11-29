@@ -15,6 +15,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import threading
 from pathlib import Path
 from typing import Any
 
@@ -101,6 +102,7 @@ class VastCampus:
         self.client, self.hf_token, self.ns = client, hf_token, hf_namespace
         self.image, self.disk_gb = image, disk_gb
         self._uploaded: set[str] = set()
+        self._upload_lock = threading.Lock()  # two machines benchmarked at once must not upload the bundle twice
 
     def repo(self, run_id: str) -> str:
         return f"{self.ns}/hedgeschool-{run_id}"
@@ -116,7 +118,10 @@ class VastCampus:
         """
         from huggingface_hub import HfApi
 
-        api = HfApi(token=self.hf_token)
+        with self._upload_lock:
+            return self._upload_bundle_locked(run_id, bundle, files, HfApi(token=self.hf_token))
+
+    def _upload_bundle_locked(self, run_id: str, bundle: dict[str, Any], files: dict[str, Path], api: Any) -> str:
         repo = self.repo(run_id)
         if repo in self._uploaded:
             return repo
@@ -137,6 +142,8 @@ class VastCampus:
                 if p.suffix in (".py", ".txt", ".sh"):
                     tar.add(p, arcname=f"campus/{p.name}")
         api.upload_folder(repo_id=repo, folder_path=str(staging), path_in_repo="bundle", commit_message="lesson bundle")
+        if "bundle/bundle.json" not in api.list_repo_files(repo):
+            raise RuntimeError("lesson bundle upload is incomplete")
         self._uploaded.add(repo)
         return repo
 
