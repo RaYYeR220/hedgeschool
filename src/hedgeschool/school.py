@@ -480,7 +480,8 @@ class School:
                 continue
             status, new = await self.campus.poll(self.job)
             for m in new:
-                key = (m.get("phase"), m.get("step"))
+                # a resumed lesson replays steps on a new machine; keep its own events (job id in the key)
+                key = (self.job.get("job_id"), m.get("phase"), m.get("step"), m.get("event"), m.get("msg"))
                 if key in seen:
                     continue
                 seen.add(key)

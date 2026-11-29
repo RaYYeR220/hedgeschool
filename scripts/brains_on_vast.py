@@ -10,6 +10,7 @@ HS_VAST_LLM_KEY=<printed key>. State is kept in runs/.brains.json.
 from __future__ import annotations
 
 import asyncio
+import functools
 import json
 import os
 import secrets
@@ -23,6 +24,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from hedgeschool.vast import VastClient, default_query  # noqa: E402
+
+print = functools.partial(print, flush=True)  # noqa: A001 - progress must reach the log as it happens
 
 STATE = ROOT / "runs" / ".brains.json"
 IMAGE = "ghcr.io/ggml-org/llama.cpp:server-cuda"
@@ -41,7 +44,9 @@ async def up() -> None:
     q.pop("compute_cap", None)
     q.update({"gpu_name": {"in": ["RTX 4090", "RTX 5090", "RTX PRO 6000 S", "RTX PRO 6000 WS", "L40S"]},
               "gpu_ram": {"gte": 23 * 1024}, "inet_down": {"gte": 500}, "direct_port_count": {"gte": 1},
-              "reliability2": {"gte": 0.98}, "cuda_max_good": {"gte": 12.8}})
+              "reliability2": {"gte": 0.98}, "cuda_max_good": {"gte": 12.8},
+              # hosts with a clean route to the Hugging Face CDN
+              "geolocation": {"in": os.environ.get("HS_BRAINS_REGIONS", "US,CA,DE,FR,NL,GB,SE,FI,NO,BE,DK,CH,IE").split(",")}})
     offers = await client.search(q)
     if not offers:
         sys.exit("no suitable offer right now")
@@ -49,7 +54,8 @@ async def up() -> None:
     key = secrets.token_hex(16)
     print(f"renting {o.gpu_name} #{o.id} in {o.geolocation} at ${o.dph:.3f}/h (on-demand)")
     # runtype=args keeps llama.cpp's own entrypoint; the server flags go in args_str
-    iid = await client.create(o.id, image=IMAGE, onstart="", disk_gb=40, env={f"-p {PORT}:{PORT}": "1"},
+    iid = await client.create(o.id, image=IMAGE, onstart="", disk_gb=40,
+                              env={f"-p {PORT}:{PORT}": "1", "HF_TOKEN": os.environ.get("HF_TOKEN", "")},
                               label="hedgeschool:brains", runtype="args", args_str=args(key))
     STATE.parent.mkdir(exist_ok=True)
     STATE.write_text(json.dumps({"instance_id": iid, "key": key, "offer": o.model_dump(), "t": time.time()}))
