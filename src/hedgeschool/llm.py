@@ -68,6 +68,9 @@ class LLM:
                                        "json_schema": {"name": "turn", "strict": False, "schema": schema}}
         if self.provider == "venice":
             body["venice_parameters"] = {"include_venice_system_prompt": False}
+        else:
+            # our own server: keep the model's thinking short so one GPU can serve the whole faculty
+            body["chat_template_kwargs"] = {"reasoning_effort": os.environ.get("HS_REASONING_EFFORT", "low")}
         return body
 
     async def chat(self, messages: list[dict[str, str]], *, temperature: float = 0.3, max_tokens: int = 16000,
