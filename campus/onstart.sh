@@ -34,8 +34,12 @@ finish() {
   exit "$rc"
 }
 
+# The image's own Python (conda, with torch preinstalled) comes first; the host OS Python is a fallback.
 PY=python3
+for c in /opt/conda/bin/python /venv/main/bin/python; do [ -x "$c" ] && { PY=$c; break; }; done
 command -v $PY >/dev/null || PY=python
+export PIP_BREAK_SYSTEM_PACKAGES=1
+echo "HSMETRIC {\"phase\":\"python\",\"path\":\"$PY\"}"
 
 # 1. Campus code
 if [ ! -f "$W/campus/train.py" ]; then
