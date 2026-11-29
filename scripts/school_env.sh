@@ -7,6 +7,6 @@ export HS_CAMPUS=vast HF_HOME="${HF_HOME:-D:\hf-cache}" PYTHONIOENCODING=utf-8
 export HS_CAMPUS_PYTHON="${HS_CAMPUS_PYTHON:-D:\hedgeschool-work\.venv-campus\Scripts\python.exe}"
 export HEDGESCHOOL_OWNER_TOKEN="${HEDGESCHOOL_OWNER_TOKEN:-$(python -c 'import secrets;print(secrets.token_hex(16))')}"
 if [ -f runs/.brains.json ]; then
-  eval "$(python -c 'import json;s=json.load(open("runs/.brains.json"));print(f"export HS_LLM_PROVIDER=vast HS_VAST_LLM_URL={s[\"url\"]}/v1 HS_VAST_LLM_KEY={s[\"key\"]} HS_VAST_LLM_MODEL=inkling-2-mini HS_BRAINS_DPH={s[\"offer\"][\"dph\"]}")')"
+  eval "$(python -c 'import json;s=json.load(open("runs/.brains.json"));print("export HS_LLM_PROVIDER=vast HS_VAST_LLM_URL=%s/v1 HS_VAST_LLM_KEY=%s HS_VAST_LLM_MODEL=inkling-2-mini HS_BRAINS_DPH=%s" % (s.get("url",""), s["key"], s["offer"]["dph"]))')"
 fi
 echo "owner token: $HEDGESCHOOL_OWNER_TOKEN  campus: $HS_CAMPUS  brains: ${HS_LLM_PROVIDER:-venice}"

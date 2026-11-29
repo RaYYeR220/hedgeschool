@@ -150,10 +150,12 @@ class VastClient:
         return data.get("instances", data)
 
     async def list_mine(self) -> list[dict[str, Any]]:
-        out: list[dict[str, Any]] = []
-        data = await self._call("GET", "/instances/")
-        out.extend(data.get("instances", []))
-        return out
+        r = await _request(self.http, "GET", "https://console.vast.ai/api/v1/instances/", headers=self.headers,
+                           base_delay=self.base_delay)
+        if r.status_code >= 400:
+            raise VastError(f"GET /api/v1/instances/: HTTP {r.status_code} {r.text[:300]}")
+        data = r.json()
+        return list(data.get("instances", data if isinstance(data, list) else []))
 
     async def destroy(self, instance_id: int) -> None:
         await self._call("DELETE", f"/instances/{instance_id}/")
