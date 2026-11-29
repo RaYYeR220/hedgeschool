@@ -1,0 +1,650 @@
+[
+ {
+  "id": "q000",
+  "prompt": "Needs: min_memory_gb=8, max_price_per_hour=0.91, min_reliability=0.26\nOffer 59425518: gpu_memory_gb=45, price_per_hour=1.2037, reliability=0.9978\nOffer 58571937: gpu_memory_gb=24, price_per_hour=0.6037, reliability=0.9919\nOffer 59683718: gpu_memory_gb=32, price_per_hour=0.9348, reliability=0.9346\nOffer 44355658: gpu_memory_gb=8, price_per_hour=0.0962, reliability=0.9975\nOffer 47588727: gpu_memory_gb=16, price_per_hour=0.1086, reliability=0.9912\nOffer 62473175: gpu_memory_gb=32, price_per_hour=1.0184, reliability=0.9792\nOffer 49900243: gpu_memory_gb=32, price_per_hour=0.6733, reliability=0.996\nReply with only the offer id or NONE.",
+  "answer": "44355658",
+  "by": {
+   "base+3shot": {
+    "completion": "64271652",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "Offer 59425518",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "44355658",
+    "score": 1.0
+   },
+   "reference+3shot": {
+    "completion": "44355658",
+    "score": 1.0
+   },
+   "reference": {
+    "completion": "44355658",
+    "score": 1.0
+   }
+  }
+ },
+ {
+  "id": "q001",
+  "prompt": "Needs: min_memory_gb=10.8, max_price_per_hour=1.44, min_reliability=0\nOffer 58231361: gpu_memory_gb=15, price_per_hour=0.2041, reliability=0.9643\nOffer 41246762: gpu_memory_gb=12, price_per_hour=0.0689, reliability=0.9993\nOffer 36994165: gpu_memory_gb=80, price_per_hour=1.0681, reliability=0.997\nOffer 61099577: gpu_memory_gb=45, price_per_hour=0.6037, reliability=0.991\nOffer 59480135: gpu_memory_gb=96, price_per_hour=1.4421, reliability=0.9169\nOffer 63163251: gpu_memory_gb=12, price_per_hour=0.0948, reliability=0.994\nOffer 59833037: gpu_memory_gb=24, price_per_hour=0.9096, reliability=0.9912\nReply with only the offer id or NONE.",
+  "answer": "41246762",
+  "by": {
+   "base+3shot": {
+    "completion": "61099577",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "Offer 59480135",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "41246762",
+    "score": 1.0
+   },
+   "reference+3shot": {
+    "completion": "41246762",
+    "score": 1.0
+   },
+   "reference": {
+    "completion": "41246762",
+    "score": 1.0
+   }
+  }
+ },
+ {
+  "id": "q002",
+  "prompt": "Needs: min_memory_gb=0, max_price_per_hour=0.96, min_reliability=0\nOffer 49059642: gpu_memory_gb=32, price_per_hour=0.6756, reliability=0.9914\nOffer 58468147: gpu_memory_gb=16, price_per_hour=0.1363, reliability=0.994\nOffer 63129063: gpu_memory_gb=96, price_per_hour=0.5504, reliability=0.9559\nOffer 59683718: gpu_memory_gb=32, price_per_hour=0.9348, reliability=0.9346\nOffer 44851401: gpu_memory_gb=32, price_per_hour=0.9556, reliability=0.9963\nOffer 58075054: gpu_memory_gb=32, price_per_hour=0.8042, reliability=0.695\nOffer 48221812: gpu_memory_gb=16, price_per_hour=0.1222, reliability=0.9896\nReply with only the offer id or NONE.",
+  "answer": "48221812",
+  "by": {
+   "base+3shot": {
+    "completion": "63129063",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "Offer 44851401",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "48221812",
+    "score": 1.0
+   },
+   "reference+3shot": {
+    "completion": "48221812",
+    "score": 1.0
+   },
+   "reference": {
+    "completion": "48221812",
+    "score": 1.0
+   }
+  }
+ },
+ {
+  "id": "q003",
+  "prompt": "Needs: min_memory_gb=8.9, max_price_per_hour=70, min_reliability=0.69\nOffer 59833037: gpu_memory_gb=24, price_per_hour=0.9096, reliability=0.9912\nOffer 62653487: gpu_memory_gb=24, price_per_hour=0.609, reliability=0.998\nOffer 58271750: gpu_memory_gb=16, price_per_hour=0.084, reliability=0.9793\nOffer 62467278: gpu_memory_gb=32, price_per_hour=1.1112, reliability=0.9753\nOffer 60504649: gpu_memory_gb=179, price_per_hour=70.0021, reliability=0.9924\nOffer 38575661: gpu_memory_gb=45, price_per_hour=0.7348, reliability=0.9964\nOffer 55060422: gpu_memory_gb=16, price_per_hour=0.123, reliability=0.988\nOffer 57928674: gpu_memory_gb=24, price_per_hour=0.4022, reliability=0.9765\nOffer 63165387: gpu_memory_gb=16, price_per_hour=0.3237, reliability=0.9974\nOffer 46528522: gpu_memory_gb=12, price_per_hour=0.0822, reliability=0.9991\nReply with only the offer id or NONE.",
+  "answer": "46528522",
+  "by": {
+   "base+3shot": {
+    "completion": "60504649",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "Offer 60504649",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "58271750",
+    "score": 0.0
+   },
+   "reference+3shot": {
+    "completion": "46528522",
+    "score": 1.0
+   },
+   "reference": {
+    "completion": "46528522",
+    "score": 1.0
+   }
+  }
+ },
+ {
+  "id": "q004",
+  "prompt": "Needs: min_memory_gb=12, max_price_per_hour=0.79, min_reliability=0.94\nOffer 58925174: gpu_memory_gb=32, price_per_hour=0.5215, reliability=0.9966\nOffer 60498270: gpu_memory_gb=45, price_per_hour=0.603, reliability=0.9685\nOffer 19031531: gpu_memory_gb=16, price_per_hour=0.1037, reliability=0.9972\nOffer 62941867: gpu_memory_gb=16, price_per_hour=0.2422, reliability=0.9981\nOffer 31183487: gpu_memory_gb=94, price_per_hour=1.3406, reliability=0.9985\nOffer 60291680: gpu_memory_gb=12, price_per_hour=0.0689, reliability=0.9969\nOffer 63107894: gpu_memory_gb=16, price_per_hour=0.3083, reliability=0.9516\nOffer 58595206: gpu_memory_gb=32, price_per_hour=1.1723, reliability=0.9953\nReply with only the offer id or NONE.",
+  "answer": "60291680",
+  "by": {
+   "base+3shot": {
+    "completion": "60291680",
+    "score": 1.0
+   },
+   "base": {
+    "completion": "Offer 60291680",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "60291680",
+    "score": 1.0
+   },
+   "reference+3shot": {
+    "completion": "60291680",
+    "score": 1.0
+   },
+   "reference": {
+    "completion": "60291680",
+    "score": 1.0
+   }
+  }
+ },
+ {
+  "id": "q005",
+  "prompt": "Needs: min_memory_gb=16, max_price_per_hour=2.74, min_reliability=0\nOffer 54445031: gpu_memory_gb=40, price_per_hour=0.8944, reliability=0.9951\nOffer 44375763: gpu_memory_gb=96, price_per_hour=1.3356, reliability=0.9988\nOffer 60136945: gpu_memory_gb=16, price_per_hour=0.323, reliability=0.9952\nOffer 19031531: gpu_memory_gb=16, price_per_hour=0.1037, reliability=0.9972\nOffer 58464664: gpu_memory_gb=140, price_per_hour=2.9356, reliability=0.9908\nOffer 50279546: gpu_memory_gb=16, price_per_hour=0.1926, reliability=0.9961\nOffer 54026820: gpu_memory_gb=40, price_per_hour=0.4015, reliability=0.991\nOffer 62652998: gpu_memory_gb=24, price_per_hour=0.589, reliability=0.9962\nOffer 57696996: gpu_memory_gb=140, price_per_hour=2.0022, reliability=0.9917\nReply with only the offer id or NONE.",
+  "answer": "19031531",
+  "by": {
+   "base+3shot": {
+    "completion": "60136945",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "Offer 54445031",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "19031531",
+    "score": 1.0
+   },
+   "reference+3shot": {
+    "completion": "19031531",
+    "score": 1.0
+   },
+   "reference": {
+    "completion": "19031531",
+    "score": 1.0
+   }
+  }
+ },
+ {
+  "id": "q006",
+  "prompt": "Needs: min_memory_gb=10.6, max_price_per_hour=8.2, min_reliability=0.86\nOffer 58415998: gpu_memory_gb=140, price_per_hour=11.0022, reliability=0.9968\nOffer 41246762: gpu_memory_gb=12, price_per_hour=0.0689, reliability=0.9993\nOffer 62528406: gpu_memory_gb=16, price_per_hour=0.4593, reliability=0.9493\nOffer 58464665: gpu_memory_gb=140, price_per_hour=5.8689, reliability=0.9908\nOffer 60498270: gpu_memory_gb=45, price_per_hour=0.603, reliability=0.9685\nOffer 58622634: gpu_memory_gb=16, price_per_hour=0.6689, reliability=0.9828\nOffer 37454978: gpu_memory_gb=40, price_per_hour=0.2022, reliability=0.9968\nOffer 62431162: gpu_memory_gb=96, price_per_hour=1.4756, reliability=0.975\nOffer 60502612: gpu_memory_gb=24, price_per_hour=0.2156, reliability=0.9885\nReply with only the offer id or NONE.",
+  "answer": "41246762",
+  "by": {
+   "base+3shot": {
+    "completion": "60498270",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "Offer 58415998",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "41246762",
+    "score": 1.0
+   },
+   "reference+3shot": {
+    "completion": "41246762",
+    "score": 1.0
+   },
+   "reference": {
+    "completion": "41246762",
+    "score": 1.0
+   }
+  }
+ },
+ {
+  "id": "q007",
+  "prompt": "Needs: min_memory_gb=24, max_price_per_hour=8.23, min_reliability=0\nOffer 58311455: gpu_memory_gb=96, price_per_hour=1.0455, reliability=0.9934\nOffer 58940649: gpu_memory_gb=80, price_per_hour=0.5237, reliability=0.995\nOffer 63142440: gpu_memory_gb=40, price_per_hour=0.4415, reliability=0.9729\nOffer 13273598: gpu_memory_gb=24, price_per_hour=0.2329, reliability=0.9898\nOffer 58464664: gpu_memory_gb=140, price_per_hour=2.9356, reliability=0.9908\nOffer 56898822: gpu_memory_gb=32, price_per_hour=1.137, reliability=0.997\nOffer 61676680: gpu_memory_gb=32, price_per_hour=1.3444, reliability=0.9387\nOffer 63044541: gpu_memory_gb=140, price_per_hour=16.5407, reliability=0.9569\nReply with only the offer id or NONE.",
+  "answer": "13273598",
+  "by": {
+   "base+3shot": {
+    "completion": "63044541",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "Offer 63044541",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "13273598",
+    "score": 1.0
+   },
+   "reference+3shot": {
+    "completion": "13273598",
+    "score": 1.0
+   },
+   "reference": {
+    "completion": "13273598",
+    "score": 1.0
+   }
+  }
+ },
+ {
+  "id": "q008",
+  "prompt": "Needs: min_memory_gb=0, max_price_per_hour=13.37, min_reliability=0.14\nOffer 62218717: gpu_memory_gb=24, price_per_hour=0.2689, reliability=0.9915\nOffer 51575937: gpu_memory_gb=179, price_per_hour=5.9396, reliability=0.9951\nOffer 62404127: gpu_memory_gb=140, price_per_hour=17.5489, reliability=0.9533\nOffer 59683718: gpu_memory_gb=32, price_per_hour=0.9348, reliability=0.9346\nReply with only the offer id or NONE.",
+  "answer": "62218717",
+  "by": {
+   "base+3shot": {
+    "completion": "62218717",
+    "score": 1.0
+   },
+   "base": {
+    "completion": "Offer 51575937",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "62218717",
+    "score": 1.0
+   },
+   "reference+3shot": {
+    "completion": "62218717",
+    "score": 1.0
+   },
+   "reference": {
+    "completion": "62218717",
+    "score": 1.0
+   }
+  }
+ },
+ {
+  "id": "q009",
+  "prompt": "Needs: min_memory_gb=16, max_price_per_hour=9.47, min_reliability=0\nOffer 62881751: gpu_memory_gb=16, price_per_hour=0.137, reliability=0.9945\nOffer 63177871: gpu_memory_gb=40, price_per_hour=1.3096, reliability=0.8769\nOffer 54822822: gpu_memory_gb=40, price_per_hour=1.2037, reliability=0.9969\nOffer 61315328: gpu_memory_gb=24, price_per_hour=0.3044, reliability=0.9501\nOffer 58075054: gpu_memory_gb=32, price_per_hour=0.8042, reliability=0.695\nOffer 60148982: gpu_memory_gb=179, price_per_hour=14.2604, reliability=0.9981\nOffer 63044542: gpu_memory_gb=140, price_per_hour=8.2741, reliability=0.9569\nReply with only the offer id or NONE.",
+  "answer": "62881751",
+  "by": {
+   "base+3shot": {
+    "completion": "62881751",
+    "score": 1.0
+   },
+   "base": {
+    "completion": "Offer 60148982",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "62881751",
+    "score": 1.0
+   },
+   "reference+3shot": {
+    "completion": "62881751",
+    "score": 1.0
+   },
+   "reference": {
+    "completion": "62881751",
+    "score": 1.0
+   }
+  }
+ },
+ {
+  "id": "q010",
+  "prompt": "Needs: min_memory_gb=16.8, max_price_per_hour=1.02, min_reliability=0\nOffer 59554457: gpu_memory_gb=24, price_per_hour=0.137, reliability=0.9887\nOffer 58855588: gpu_memory_gb=40, price_per_hour=1.0156, reliability=0.9971\nOffer 50520091: gpu_memory_gb=45, price_per_hour=0.3228, reliability=0.9961\nOffer 60983519: gpu_memory_gb=48, price_per_hour=0.6704, reliability=0.9985\nOffer 58229142: gpu_memory_gb=24, price_per_hour=0.8556, reliability=0.9965\nReply with only the offer id or NONE.",
+  "answer": "59554457",
+  "by": {
+   "base+3shot": {
+    "completion": "60983519",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "58855588",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "59554457",
+    "score": 1.0
+   },
+   "reference+3shot": {
+    "completion": "59554457",
+    "score": 1.0
+   },
+   "reference": {
+    "completion": "59554457",
+    "score": 1.0
+   }
+  }
+ },
+ {
+  "id": "q011",
+  "prompt": "Needs: min_memory_gb=16, max_price_per_hour=0.8, min_reliability=0\nOffer 61312970: gpu_memory_gb=24, price_per_hour=0.4686, reliability=0.972\nOffer 63110126: gpu_memory_gb=16, price_per_hour=0.2022, reliability=0.9935\nOffer 61627088: gpu_memory_gb=16, price_per_hour=0.5356, reliability=0.9808\nOffer 61845823: gpu_memory_gb=32, price_per_hour=0.3539, reliability=0.9776\nOffer 63131694: gpu_memory_gb=24, price_per_hour=0.143, reliability=0.9421\nOffer 55377518: gpu_memory_gb=48, price_per_hour=0.8042, reliability=0.9954\nOffer 63094235: gpu_memory_gb=16, price_per_hour=0.2696, reliability=0.7048\nReply with only the offer id or NONE.",
+  "answer": "63131694",
+  "by": {
+   "base+3shot": {
+    "completion": "61627088",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "61312970",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "63131694",
+    "score": 1.0
+   },
+   "reference+3shot": {
+    "completion": "63131694",
+    "score": 1.0
+   },
+   "reference": {
+    "completion": "63131694",
+    "score": 1.0
+   }
+  }
+ },
+ {
+  "id": "q012",
+  "prompt": "Needs: min_memory_gb=16, max_price_per_hour=1.9, min_reliability=0\nOffer 9817756: gpu_memory_gb=24, price_per_hour=0.2217, reliability=0.9988\nOffer 59551080: gpu_memory_gb=48, price_per_hour=0.5504, reliability=0.9896\nOffer 61995262: gpu_memory_gb=96, price_per_hour=1.8959, reliability=0.9595\nOffer 63185973: gpu_memory_gb=24, price_per_hour=0.9019, reliability=0.9888\nOffer 60109587: gpu_memory_gb=16, price_per_hour=0.1222, reliability=0.9963\nReply with only the offer id or NONE.",
+  "answer": "60109587",
+  "by": {
+   "base+3shot": {
+    "completion": "60109587",
+    "score": 1.0
+   },
+   "base": {
+    "completion": "Offer 61995262",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "60109587",
+    "score": 1.0
+   },
+   "reference+3shot": {
+    "completion": "60109587",
+    "score": 1.0
+   },
+   "reference": {
+    "completion": "60109587",
+    "score": 1.0
+   }
+  }
+ },
+ {
+  "id": "q013",
+  "prompt": "Needs: min_memory_gb=12, max_price_per_hour=67.69, min_reliability=0.62\nOffer 59597571: gpu_memory_gb=16, price_per_hour=0.4296, reliability=0.9685\nOffer 63105130: gpu_memory_gb=32, price_per_hour=0.5622, reliability=0.922\nOffer 55092761: gpu_memory_gb=179, price_per_hour=69.9104, reliability=0.9981\nOffer 62060578: gpu_memory_gb=96, price_per_hour=1.4689, reliability=0.9874\nOffer 60688987: gpu_memory_gb=24, price_per_hour=0.5356, reliability=0.9968\nOffer 60213004: gpu_memory_gb=12, price_per_hour=0.0876, reliability=0.9904\nOffer 61550163: gpu_memory_gb=96, price_per_hour=0.937, reliability=0.9849\nOffer 28824264: gpu_memory_gb=24, price_per_hour=0.2089, reliability=0.9788\nOffer 62926496: gpu_memory_gb=24, price_per_hour=0.2207, reliability=0.9907\nReply with only the offer id or NONE.",
+  "answer": "60213004",
+  "by": {
+   "base+3shot": {
+    "completion": "63105130",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "Offer 55092761",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "60213004",
+    "score": 1.0
+   },
+   "reference+3shot": {
+    "completion": "60213004",
+    "score": 1.0
+   },
+   "reference": {
+    "completion": "60213004",
+    "score": 1.0
+   }
+  }
+ },
+ {
+  "id": "q014",
+  "prompt": "Needs: min_memory_gb=94, max_price_per_hour=0.86, min_reliability=0\nOffer 58592268: gpu_memory_gb=8, price_per_hour=0.063, reliability=0.9867\nOffer 60983519: gpu_memory_gb=48, price_per_hour=0.6704, reliability=0.9985\nOffer 58229142: gpu_memory_gb=24, price_per_hour=0.8556, reliability=0.9965\nOffer 36831666: gpu_memory_gb=32, price_per_hour=0.537, reliability=0.9948\nOffer 62157430: gpu_memory_gb=96, price_per_hour=0.7822, reliability=0.9729\nReply with only the offer id or NONE.",
+  "answer": "62157430",
+  "by": {
+   "base+3shot": {
+    "completion": "60983519",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "Offer 60983519",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "62157430",
+    "score": 1.0
+   },
+   "reference+3shot": {
+    "completion": "62157430",
+    "score": 1.0
+   },
+   "reference": {
+    "completion": "62157430",
+    "score": 1.0
+   }
+  }
+ },
+ {
+  "id": "q015",
+  "prompt": "Needs: min_memory_gb=16, max_price_per_hour=1.12, min_reliability=0\nOffer 58281682: gpu_memory_gb=80, price_per_hour=1.0022, reliability=0.9915\nOffer 59260365: gpu_memory_gb=80, price_per_hour=2.4834, reliability=0.9761\nOffer 37454978: gpu_memory_gb=40, price_per_hour=0.2022, reliability=0.9968\nOffer 59480146: gpu_memory_gb=96, price_per_hour=0.7221, reliability=0.9169\nOffer 53762165: gpu_memory_gb=16, price_per_hour=0.143, reliability=0.9944\nOffer 45305431: gpu_memory_gb=16, price_per_hour=0.7311, reliability=0.9956\nReply with only the offer id or NONE.",
+  "answer": "53762165",
+  "by": {
+   "base+3shot": {
+    "completion": "63126602",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "Offer 37454978",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "53762165",
+    "score": 1.0
+   },
+   "reference+3shot": {
+    "completion": "53762165",
+    "score": 1.0
+   },
+   "reference": {
+    "completion": "53762165",
+    "score": 1.0
+   }
+  }
+ },
+ {
+  "id": "q016",
+  "prompt": "Needs: min_memory_gb=16, max_price_per_hour=1.32, min_reliability=0\nOffer 60502612: gpu_memory_gb=24, price_per_hour=0.2156, reliability=0.9885\nOffer 36994165: gpu_memory_gb=80, price_per_hour=1.0681, reliability=0.997\nOffer 62865787: gpu_memory_gb=96, price_per_hour=1.3222, reliability=0.9535\nOffer 45473513: gpu_memory_gb=48, price_per_hour=0.4553, reliability=0.9974\nOffer 54445031: gpu_memory_gb=40, price_per_hour=0.8944, reliability=0.9951\nOffer 29790069: gpu_memory_gb=24, price_per_hour=0.2681, reliability=0.9627\nOffer 61678066: gpu_memory_gb=16, price_per_hour=0.2156, reliability=0.964\nOffer 63067380: gpu_memory_gb=24, price_per_hour=0.9551, reliability=0.999\nReply with only the offer id or NONE.",
+  "answer": "60502612",
+  "by": {
+   "base+3shot": {
+    "completion": "61678066",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "Offer 63067380",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "60502612",
+    "score": 1.0
+   },
+   "reference+3shot": {
+    "completion": "60502612",
+    "score": 1.0
+   },
+   "reference": {
+    "completion": "60502612",
+    "score": 1.0
+   }
+  }
+ },
+ {
+  "id": "q017",
+  "prompt": "Needs: min_memory_gb=0, max_price_per_hour=4, min_reliability=0.42\nOffer 56026439: gpu_memory_gb=45, price_per_hour=0.2037, reliability=0.996\nOffer 61745622: gpu_memory_gb=140, price_per_hour=4.0037, reliability=0.9962\nOffer 57658088: gpu_memory_gb=16, price_per_hour=0.2704, reliability=0.9954\nOffer 20389047: gpu_memory_gb=8, price_per_hour=0.1089, reliability=0.9974\nOffer 59312125: gpu_memory_gb=80, price_per_hour=0.4074, reliability=0.9978\nReply with only the offer id or NONE.",
+  "answer": "20389047",
+  "by": {
+   "base+3shot": {
+    "completion": "61745622",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "Offer 61745622",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "20389047",
+    "score": 1.0
+   },
+   "reference+3shot": {
+    "completion": "20389047",
+    "score": 1.0
+   },
+   "reference": {
+    "completion": "20389047",
+    "score": 1.0
+   }
+  }
+ },
+ {
+  "id": "q018",
+  "prompt": "Needs: min_memory_gb=12, max_price_per_hour=5.19, min_reliability=0\nOffer 21829053: gpu_memory_gb=140, price_per_hour=5.3406, reliability=0.994\nOffer 61745623: gpu_memory_gb=140, price_per_hour=5.0437, reliability=0.9962\nOffer 58855591: gpu_memory_gb=40, price_per_hour=0.6689, reliability=0.9971\nOffer 45604165: gpu_memory_gb=12, price_per_hour=0.0615, reliability=0.9988\nOffer 59604981: gpu_memory_gb=24, price_per_hour=0.4022, reliability=0.9849\nReply with only the offer id or NONE.",
+  "answer": "45604165",
+  "by": {
+   "base+3shot": {
+    "completion": "61745623",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "Offer 61745623",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "45604165",
+    "score": 1.0
+   },
+   "reference+3shot": {
+    "completion": "45604165",
+    "score": 1.0
+   },
+   "reference": {
+    "completion": "45604165",
+    "score": 1.0
+   }
+  }
+ },
+ {
+  "id": "q019",
+  "prompt": "Needs: min_memory_gb=73.5, max_price_per_hour=13.71, min_reliability=0\nOffer 53091776: gpu_memory_gb=96, price_per_hour=0.6698, reliability=0.9969\nOffer 62594904: gpu_memory_gb=96, price_per_hour=2.3148, reliability=0.9564\nOffer 61627088: gpu_memory_gb=16, price_per_hour=0.5356, reliability=0.9808\nOffer 60498270: gpu_memory_gb=45, price_per_hour=0.603, reliability=0.9685\nOffer 58464664: gpu_memory_gb=140, price_per_hour=2.9356, reliability=0.9908\nOffer 62746552: gpu_memory_gb=32, price_per_hour=1.5481, reliability=0.9868\nOffer 61647499: gpu_memory_gb=32, price_per_hour=0.863, reliability=0.9978\nOffer 45686955: gpu_memory_gb=140, price_per_hour=13.7103, reliability=0.9972\nReply with only the offer id or NONE.",
+  "answer": "53091776",
+  "by": {
+   "base+3shot": {
+    "completion": "64682700",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "45686955",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "53091776",
+    "score": 1.0
+   },
+   "reference+3shot": {
+    "completion": "53091776",
+    "score": 1.0
+   },
+   "reference": {
+    "completion": "53091776",
+    "score": 1.0
+   }
+  }
+ },
+ {
+  "id": "q020",
+  "prompt": "Needs: min_memory_gb=0, max_price_per_hour=11.72, min_reliability=0.26\nOffer 61607064: gpu_memory_gb=24, price_per_hour=0.2311, reliability=0.9838\nOffer 62404127: gpu_memory_gb=140, price_per_hour=17.5489, reliability=0.9533\nOffer 62746552: gpu_memory_gb=32, price_per_hour=1.5481, reliability=0.9868\nOffer 62934621: gpu_memory_gb=32, price_per_hour=0.7237, reliability=0.9816\nOffer 62353122: gpu_memory_gb=24, price_per_hour=0.2059, reliability=0.9628\nOffer 58676041: gpu_memory_gb=32, price_per_hour=1.0582, reliability=0.9827\nOffer 61853291: gpu_memory_gb=24, price_per_hour=0.7437, reliability=0.9887\nReply with only the offer id or NONE.",
+  "answer": "62353122",
+  "by": {
+   "base+3shot": {
+    "completion": "61607064",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "62934621",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "61607064",
+    "score": 0.0
+   },
+   "reference+3shot": {
+    "completion": "62353122",
+    "score": 1.0
+   },
+   "reference": {
+    "completion": "62353122",
+    "score": 1.0
+   }
+  }
+ },
+ {
+  "id": "q021",
+  "prompt": "Needs: min_memory_gb=98, max_price_per_hour=5.34, min_reliability=0.27\nOffer 48845077: gpu_memory_gb=96, price_per_hour=1.5961, reliability=0.9784\nOffer 55060424: gpu_memory_gb=16, price_per_hour=0.0763, reliability=0.988\nOffer 59497038: gpu_memory_gb=24, price_per_hour=0.4015, reliability=0.9959\nOffer 58392418: gpu_memory_gb=24, price_per_hour=0.537, reliability=0.9943\nOffer 53411508: gpu_memory_gb=140, price_per_hour=3.3444, reliability=0.9974\nOffer 58667294: gpu_memory_gb=32, price_per_hour=1.0689, reliability=0.9952\nOffer 62469649: gpu_memory_gb=32, price_per_hour=1.0156, reliability=0.993\nOffer 21829053: gpu_memory_gb=140, price_per_hour=5.3406, reliability=0.994\nOffer 58632927: gpu_memory_gb=24, price_per_hour=0.4643, reliability=0.9968\nOffer 62854254: gpu_memory_gb=24, price_per_hour=0.2356, reliability=0.9981\nReply with only the offer id or NONE.",
+  "answer": "53411508",
+  "by": {
+   "base+3shot": {
+    "completion": "62469649",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "Offer 58667294",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "53411508",
+    "score": 1.0
+   },
+   "reference+3shot": {
+    "completion": "53411508",
+    "score": 1.0
+   },
+   "reference": {
+    "completion": "53411508",
+    "score": 1.0
+   }
+  }
+ },
+ {
+  "id": "q022",
+  "prompt": "Needs: min_memory_gb=125.8, max_price_per_hour=16.52, min_reliability=0\nOffer 60392270: gpu_memory_gb=16, price_per_hour=0.0963, reliability=0.9903\nOffer 63087720: gpu_memory_gb=96, price_per_hour=1.98, reliability=0.9106\nOffer 61833184: gpu_memory_gb=269, price_per_hour=10.6271, reliability=0.9863\nOffer 51522052: gpu_memory_gb=24, price_per_hour=0.443, reliability=0.9985\nOffer 34206619: gpu_memory_gb=12, price_per_hour=0.0887, reliability=0.9978\nOffer 62821974: gpu_memory_gb=140, price_per_hour=1.318, reliability=0.9419\nOffer 26316805: gpu_memory_gb=16, price_per_hour=0.3751, reliability=0.9962\nOffer 60148984: gpu_memory_gb=179, price_per_hour=28.5104, reliability=0.9981\nOffer 63110127: gpu_memory_gb=16, price_per_hour=0.4022, reliability=0.9935\nReply with only the offer id or NONE.",
+  "answer": "62821974",
+  "by": {
+   "base+3shot": {
+    "completion": "63087720",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "60392270",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "62821974",
+    "score": 1.0
+   },
+   "reference+3shot": {
+    "completion": "62821974",
+    "score": 1.0
+   },
+   "reference": {
+    "completion": "62821974",
+    "score": 1.0
+   }
+  }
+ },
+ {
+  "id": "q023",
+  "prompt": "Needs: min_memory_gb=16, max_price_per_hour=28.51, min_reliability=0\nOffer 61777671: gpu_memory_gb=40, price_per_hour=1.5363, reliability=0.9891\nOffer 51522052: gpu_memory_gb=24, price_per_hour=0.443, reliability=0.9985\nOffer 62218713: gpu_memory_gb=24, price_per_hour=0.4289, reliability=0.9915\nOffer 60148984: gpu_memory_gb=179, price_per_hour=28.5104, reliability=0.9981\nOffer 60392270: gpu_memory_gb=16, price_per_hour=0.0963, reliability=0.9903\nReply with only the offer id or NONE.",
+  "answer": "60392270",
+  "by": {
+   "base+3shot": {
+    "completion": "60148984",
+    "score": 0.0
+   },
+   "base": {
+    "completion": "Offer 60148984",
+    "score": 0.0
+   },
+   "graduate": {
+    "completion": "60392270",
+    "score": 1.0
+   },
+   "reference+3shot": {
+    "completion": "60392270",
+    "score": 1.0
+   },
+   "reference": {
+    "completion": "60392270",
+    "score": 1.0
+   }
+  }
+ }
+]

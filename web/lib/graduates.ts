@@ -20,6 +20,12 @@ const BASE_STUDENT: GraduateModel = {
 };
 
 export const GRADUATES: Record<string, GraduateModel> = {
+  "20261129-161933-43f2": {
+    ggufUrl: "https://huggingface.co/Rayyer220/hedgeschool-gpu-shopper/resolve/main/graduate-Q4_K_M.gguf",
+    title: "Hedgeschool graduate: Vast GPU shopper (Qwen3.5-0.8B, Q4_K_M)",
+    isBase: false,
+    sizeMB: 535,
+  },
   "fixture-dates": BASE_STUDENT,
 };
 

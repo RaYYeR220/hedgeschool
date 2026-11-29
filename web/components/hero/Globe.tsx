@@ -405,6 +405,8 @@ export function Globe({ locs, route, offers, hosts, countries, stamp, total, out
           Vast offers, {stamp}
           <br />
           {offers} offers · {hosts} hosts · {countries} countries
+          <br />
+          the route shows how a lesson moves when outbid
         </p>
       </div>
     </div>
