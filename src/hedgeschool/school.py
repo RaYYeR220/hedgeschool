@@ -144,15 +144,19 @@ class School:
             q["type"] = "bid"
             q["order"] = [["min_bid", "asc"]]
         offers = await search_offers(q)
+        held = {j["offer"].get("machine_id") for j in self.jobs if j.get("offer")}
         rows = []
         for o in offers:
             price = (o.min_bid or o.dph) if interruptible else o.dph
             if max_dph is not None and price > max_dph:
                 continue
+            if o.transfer_usd_per_tb > 10 or (o.machine_id and o.machine_id in held):
+                continue  # a lesson moves a few GB of weights and checkpoints; skip hosts that bill heavily for it
             rows.append({"offer_id": o.id, "gpu_name": o.gpu_name, "vram_gb": o.gpu_ram_gb,
                          "price_per_hour": round(price, 4), "on_demand_per_hour": round(o.dph, 4),
                          "reliability": round(o.reliability, 3), "perf_per_dollar": round(o.dlperf_per_dph, 1),
-                         "inet_down_mbps": round(o.inet_down), "where": o.geolocation, "cuda": o.cuda_max_good})
+                         "inet_down_mbps": round(o.inet_down), "where": o.geolocation, "cuda": o.cuda_max_good,
+                         "transfer_usd_per_tb": o.transfer_usd_per_tb, "machine_id": o.machine_id})
         rows = rows[:limit]
         self.market = rows
         self.log.append("bursar", "market.snapshot", {"interruptible": interruptible, "n": len(rows), "offers": rows})
@@ -442,7 +446,7 @@ class School:
                      "num_generations": r["num_generations"], "lr": r["grpo_lr"],
                      "max_completion_tokens": r["max_completion_tokens"]},
             "lora": {"r": r["lora_r"], "alpha": 2 * r["lora_r"]},
-            "ckpt_every": 10,
+            "ckpt_every": 50,
         }
         self.state["bundle"] = bundle
         self.state["bundle_files"] = {"sft.jsonl": data_dir / "sft.jsonl", "grpo.jsonl": data_dir / "grpo.jsonl"}
@@ -455,7 +459,7 @@ class School:
         hint = (f"{goal} Recipe: {r['sft_steps']} SFT steps + {r['grpo_steps']} GRPO steps x {r['num_generations']} "
                 f"generations on a 0.8B student. Budget remaining ${self.ledger.remaining():.2f}.")
         before = len(self.jobs)
-        await self.agents["bursar"].run_until_done(hint, lambda: self.context_for("bursar"), max_steps=8)
+        await self.agents["bursar"].run_until_done(hint, lambda: self.context_for("bursar"), max_steps=16)
         if len(self.jobs) == before:
             raise RunFailed("no machine was rented")
 

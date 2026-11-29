@@ -39,6 +39,7 @@ class Offer(BaseModel):
     storage_cost: float = 0.0
     host_id: int | None = None
     machine_id: int | None = None
+    transfer_usd_per_tb: float = 0.0  # what the host charges per TB moved (worst of up and down)
 
     @classmethod
     def from_api(cls, o: dict[str, Any]) -> "Offer":
@@ -62,6 +63,8 @@ class Offer(BaseModel):
             storage_cost=float(o.get("storage_cost") or 0),
             host_id=o.get("host_id"),
             machine_id=o.get("machine_id"),
+            transfer_usd_per_tb=round(max(float(o.get("internet_up_cost_per_tb") or 0),
+                                          float(o.get("internet_down_cost_per_tb") or 0)), 2),
         )
 
 

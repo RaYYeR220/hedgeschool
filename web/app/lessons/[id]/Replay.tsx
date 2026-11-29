@@ -27,7 +27,10 @@ type Chain =
 
 const SPEEDS = [1, 10, 60] as const;
 
-export function Replay({ id, summary, staticLog, liveApi }: Props) {
+export function Replay({ id, summary, staticLog, liveApi: envApi }: Props) {
+  // a school other than the default can be followed with ?api=<url>
+  const [liveApi] = useState<string | null>(() =>
+    typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("api") || envApi : envApi);
   const [load, setLoad] = useState<{ status: "loading" | "ready" | "error"; message?: string }>({ status: "loading" });
   const [events, setEvents] = useState<RunEvent[]>([]);
   const [chain, setChain] = useState<Chain>({ state: "checking" });
