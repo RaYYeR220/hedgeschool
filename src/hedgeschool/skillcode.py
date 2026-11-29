@@ -23,6 +23,9 @@ from pydantic import BaseModel
 from .sandbox import run_py
 
 
+FORMAT_HINT = re.compile(r"\b(reply|answer|respond|output|return|give|write|state)\b", re.I)
+
+
 class CodeCheck(BaseModel):
     ok: bool
     problem: str | None = None
@@ -50,6 +53,13 @@ def generate(code: str, n: int, seed: int, workdir: Path, deny: list[Path] | Non
         if not it["prompt"].strip() or not it["answer"].strip():
             return CodeCheck(ok=False, problem=f"item {i} has an empty prompt or answer")
         clean.append({"prompt": it["prompt"], "answer": it["answer"]})
+    bad_tail = [i for i, x in enumerate(clean) if not FORMAT_HINT.search(x["prompt"].strip().splitlines()[-1])]
+    if bad_tail:
+        i = bad_tail[0]
+        return CodeCheck(ok=False, problem=(
+            f"{len(bad_tail)}/{n} prompts do not end with a line telling the model how to answer (item {i} ends with "
+            f"{clean[i]['prompt'].strip().splitlines()[-1][:120]!r}). End every prompt with a sentence such as "
+            "'Reply with only the offer id, or NONE.' so an untrained model knows the expected format."))
     distinct = len({normalize(x["prompt"]) for x in clean})
     if n >= 20 and distinct < 0.9 * n:
         return CodeCheck(ok=False, problem=f"only {distinct}/{n} distinct prompts; the generator needs more variety")

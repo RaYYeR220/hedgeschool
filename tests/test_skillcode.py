@@ -38,9 +38,9 @@ def grade(prompt, completion):
 def test_generate_validates_and_is_deterministic(tmp_path):
     c = generate(GEN_A, 50, 3, tmp_path)
     assert c.ok and len(c.items) == 50
-    bad = generate("def generate(n, seed):\n    return [{'prompt': 'same', 'answer': '1'}] * n\n", 50, 3, tmp_path)
+    bad = generate("def generate(n, seed):\n    return [{'prompt': 'same. Reply with 1.', 'answer': '1'}] * n\n", 50, 3, tmp_path)
     assert not bad.ok and "distinct" in bad.problem
-    nondet = generate("import random\ndef generate(n, seed):\n    return [{'prompt': str(random.random()), 'answer': '1'} for _ in range(n)]\n",
+    nondet = generate("import random\ndef generate(n, seed):\n    return [{'prompt': str(random.random()) + ' Reply with 1.', 'answer': '1'} for _ in range(n)]\n",
                       30, 1, tmp_path)
     assert not nondet.ok and "same n and seed" in nondet.problem
 
@@ -81,3 +81,9 @@ def test_double_entry_blames_a_generator_with_wrong_answers(tmp_path):
     de = double_entry(e, GRADE_A, t, GRADE_B_AGREES, tmp_path)
     assert not de.passed() and not de.ambiguous() and de.bad_generator() == "tutor"
     assert de.bad_answers_tutor_side
+
+
+def test_prompts_must_say_how_to_answer(tmp_path):
+    code = "def generate(n, seed):\n    return [{'prompt': f'case {i}', 'answer': str(i)} for i in range(n)]\n"
+    c = generate(code, 50, 1, tmp_path)
+    assert not c.ok and "how to answer" in c.problem
