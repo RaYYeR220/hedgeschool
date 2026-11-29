@@ -1,6 +1,6 @@
 # Source this before `hedgeschool serve` to run lessons on Vast.
-#   source scripts/school_env.sh            (reads keys from $HS_SECRETS, default ~/.claude/secrets.env)
-_secret() { grep -E "^$1=" "${HS_SECRETS:-$HOME/.claude/secrets.env}" | tail -1 | cut -d= -f2- | tr -d '\r"'"'"; }
+#   source scripts/school_env.sh            (reads keys from $HS_SECRETS, default ./.env)
+_secret() { grep -E "^$1=" "${HS_SECRETS:-.env}" | tail -1 | cut -d= -f2- | tr -d '\r"'"'"; }
 export VAST_API_KEY="$(_secret VAST_API_KEY)" HF_TOKEN="$(_secret HF_TOKEN)" HS_HF_NAMESPACE="$(_secret HS_HF_NAMESPACE)"
 export VENICE_API_KEY="$(_secret VENICE_API_KEY)"
 export HS_CAMPUS=vast HF_HOME="${HF_HOME:-D:\hf-cache}" PYTHONIOENCODING=utf-8
