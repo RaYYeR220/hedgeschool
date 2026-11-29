@@ -46,4 +46,5 @@ The receipt charges GPU time at the price per hour Vast quotes for each instance
 - That the graduate beats Qwen3.8-27B. On both skills the 27B model scored higher (99.5% vs 85%, 86% vs 43%). The claim is how far a 0.8B student gets, for how little, at a size that runs in a browser tab.
 - That the faculty's own decisions are always good. The Bursar's first-choice offers sometimes vanished before the rental went through; the log shows each failed attempt.
 - That the benchmark tool worked in the recorded lessons. It failed on a race in our upload code (fixed afterwards); the person denied it once to avoid the bug.
+- A GRPO reward curve for the two Vast lessons. Both ran 100 GRPO steps (the `done` event and the GRPO checkpoint events are in the logs), but the per-step rewards never reached the school's log from the rented machines, so the replay shows no curve.
 - That outbids happened naturally during these lessons. The relocation was an owner-triggered eviction drill, logged as `drill.evict`.

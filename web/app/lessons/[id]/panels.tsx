@@ -576,7 +576,7 @@ export function CurvesPanel({ state }: { state: ReplayState }) {
         {state.grpo.length === 0 ? (
           <Empty>
             {state.frozen
-              ? "GRPO ran after SFT, but this log kept only its checkpoint events, not the per-step rewards (a logging bug fixed after these lessons)."
+              ? "GRPO ran after SFT (its checkpoints are in the log), but its per-step rewards never reached this log from the rented machine."
               : "Reinforcement with the Tutor’s reward starts after SFT. Dots are single steps, the line a moving average."}
           </Empty>
         ) : (
