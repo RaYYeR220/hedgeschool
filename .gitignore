@@ -26,15 +26,5 @@ node_modules/
 out/
 .vercel/
 
-plans/
-specs/
-*-internal/
-*-backup*
-*.bundle
-ui-prototypes/
-mockups/
-design-ref/
-variants/
-scratch/
 runs/.brains.json
 runs/*.json
